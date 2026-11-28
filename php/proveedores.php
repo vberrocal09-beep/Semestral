@@ -16,7 +16,7 @@ function responder($ok, $mensaje) {
 
 // ---------- LISTAR (READ) ----------
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    echo json_encode($db->query("SELECT * FROM proveedores ORDER BY nombre")->fetchAll());
+    echo json_encode($db->query("SELECT * FROM proveedores ORDER BY id_proveedor")->fetchAll());
     exit;
 }
 
