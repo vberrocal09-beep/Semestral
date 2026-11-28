@@ -1,46 +1,20 @@
 <?php
+// 1) Datos de InfinityFree: panel > MySQL Databases (cambiar por los suyos)
+$host = '';                  // MySQL Hostname
+$base = '';                  // nombre de la base de datos
+$user = '';                  // usuario MySQL
+$pass = '';                  // clave MySQL
 
-//Datos de entrada, pueden ser cambiados más tarde
-$host = "sql313.infinityfree.com";
-$bd = "if0_43540368_INV_MANAGE";
-$usuario = "if0_43540368";
-$password = "qMzqBVkCVlJyn";
-
-
-/*
-Bloque try-catch para intentar conexión con la BD 
-y en caso de fallar devolver un error
-*/
+// 2) Crear la conexion con PDO (permite consultas preparadas = seguras)
 try {
-
-    $conexion = new PDO(
-        "mysql:host=$host;dbname=$bd;charset=utf8mb4",
-        $usuario,
-        $password
-    );
-
-    $conexion->setAttribute(
-        PDO::ATTR_ERRMODE,
-        PDO::ERRMODE_EXCEPTION
-    );
-
-    $conexion->setAttribute(
-        PDO::ATTR_DEFAULT_FETCH_MODE,
-        PDO::FETCH_ASSOC
-    );
-
-    $conexion->setAttribute(
-        PDO::ATTR_EMULATE_PREPARES,
-        false
-    );
-
+    $db = new PDO("mysql:host=$host;dbname=$base;charset=utf8mb4", $user, $pass, [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,  // mostrar errores
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,        // filas como arreglo
+    ]);
 } catch (PDOException $e) {
-
-    error_log($e->getMessage());
-
+    // Si falla, respondemos en JSON para que el JavaScript lo pueda mostrar
     http_response_code(500);
-    exit("No se pudo conectar con la base de datos.");
-
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'No se pudo conectar a la base de datos']);
+    exit;
 }
-
-$db = $conexion;
