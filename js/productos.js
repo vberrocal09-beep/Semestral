@@ -38,7 +38,7 @@ async function cargar() {
         <td>${limpiar(p.marca)}</td><td>${limpiar(p.unidad)}</td>
         <td>${p.itbms == 1 ? 'Sí' : 'No'}</td><td>${limpiar(p.comentario)}</td>
         <td class="acciones">
-          <button data-accion="editar" data-codigo="${limpiar(p.codigo)}">Editar</button>
+          <button data-accion="editar" data-codigo="${limpiar(p.codigo)}" class="editar">Editar</button>
           <button data-accion="eliminar" data-codigo="${limpiar(p.codigo)}" class="peligro">Eliminar</button>
         </td></tr>`).join('')
     : '<tr><td colspan="7" class="vacio">Aún no hay productos. Complete el formulario para crear el primero.</td></tr>';
