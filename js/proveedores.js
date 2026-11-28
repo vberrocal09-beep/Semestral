@@ -37,7 +37,7 @@ async function cargar() {
         <td>${limpiar(r.telefono)}</td><td>${limpiar(r.correo)}</td>
         <td>${limpiar(r.direccion)}</td><td>${limpiar(r.comentario)}</td>
         <td class="acciones">
-          <button data-accion="editar" data-id="${r.id_proveedor}">Editar</button>
+          <button data-accion="editar" data-id="${r.id_proveedor}" class="editar">Editar</button>
           <button data-accion="eliminar" data-id="${r.id_proveedor}" class="peligro">Eliminar</button>
         </td></tr>`).join('')
     : '<tr><td colspan="7" class="vacio">Aún no hay proveedores. Complete el formulario para crear el primero.</td></tr>';
