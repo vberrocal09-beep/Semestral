@@ -4,6 +4,7 @@
    GET ?catalogos=1        -> productos (con existencia), proveedores y clientes
    GET ?tipo=ENTRADA|SALIDA|AJUSTE -> lista de movimientos de ese tipo
    POST accion=crear|modificar|eliminar (datos en JSON)
+   El producto se identifica por id_producto (numero autoincremental).
    REGLA CLAVE: despues de cada cambio se revisa la existencia; si algun
    producto quedaria negativo, se deshace todo (rollback) y se avisa.
    ========================================================== */
@@ -17,12 +18,12 @@ function fallar($db, $mensaje) { if ($db->inTransaction()) $db->rollBack(); resp
 function existe($db, $tabla, $campo, $valor) {
     $st = $db->prepare("SELECT 1 FROM $tabla WHERE $campo = ?"); $st->execute([$valor]); return (bool)$st->fetchColumn();
 }
-// Devuelve el codigo del primer producto que quedo con existencia negativa (o null)
-function existenciaNegativa($db, $codigos) {
-    foreach (array_unique($codigos) as $c) {
-        $st = $db->prepare("SELECT existencia FROM v_existencias WHERE codigo = ?"); $st->execute([$c]);
-        $e = $st->fetchColumn();
-        if ($e !== false && $e < 0) return $c;
+// Devuelve la descripcion del primer producto que quedo con existencia negativa (o null)
+function existenciaNegativa($db, $ids) {
+    foreach (array_unique($ids) as $i) {
+        $st = $db->prepare("SELECT existencia, descripcion FROM v_existencias WHERE id_producto = ?"); $st->execute([$i]);
+        $fila = $st->fetch();
+        if ($fila && $fila['existencia'] < 0) return $fila['descripcion'];
     }
     return null;
 }
@@ -31,7 +32,7 @@ function existenciaNegativa($db, $codigos) {
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (isset($_GET['catalogos'])) {
         echo json_encode([
-            'productos'   => $db->query("SELECT codigo, descripcion, existencia FROM v_existencias ORDER BY codigo")->fetchAll(),
+            'productos'   => $db->query("SELECT id_producto, descripcion, existencia FROM v_existencias ORDER BY id_producto")->fetchAll(),
             'proveedores' => $db->query("SELECT id_proveedor, nombre FROM proveedores ORDER BY nombre")->fetchAll(),
             'clientes'    => $db->query("SELECT id_cliente, nombre FROM clientes ORDER BY nombre")->fetchAll(),
         ]);
@@ -40,10 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $grupos = ['ENTRADA' => ['ENTRADA'], 'SALIDA' => ['SALIDA'], 'AJUSTE' => ['AJUSTE+', 'AJUSTE-']];
     $tipos  = $grupos[$_GET['tipo'] ?? ''] ?? ['ENTRADA', 'SALIDA', 'AJUSTE+', 'AJUSTE-'];
     $marcas = implode(',', array_fill(0, count($tipos), '?'));
-    $st = $db->prepare("SELECT m.id_movimiento, m.tipo, m.codigo, p.descripcion AS producto, m.cantidad, m.fecha,
+    $st = $db->prepare("SELECT m.id_movimiento, m.tipo, m.id_producto, p.descripcion AS producto, m.cantidad, m.fecha,
                                m.id_proveedor, m.id_cliente, COALESCE(pr.nombre, c.nombre, '-') AS tercero, m.comentario
                         FROM movimientos m
-                        JOIN productos p ON p.codigo = m.codigo
+                        JOIN productos p ON p.id_producto = m.id_producto
                         LEFT JOIN proveedores pr ON pr.id_proveedor = m.id_proveedor
                         LEFT JOIN clientes c ON c.id_cliente = m.id_cliente
                         WHERE m.tipo IN ($marcas) ORDER BY m.fecha DESC, m.id_movimiento DESC");
@@ -59,14 +60,14 @@ $id     = (int)($d['id_movimiento'] ?? 0);
 
 try {
     $db->beginTransaction();
-    $codigos = [];                                   // productos afectados por este cambio
+    $ids = [];                                       // productos afectados por este cambio
 
     // En modificar y eliminar: el movimiento debe existir; guardamos su producto original
     if ($accion === 'modificar' || $accion === 'eliminar') {
-        $st = $db->prepare("SELECT codigo FROM movimientos WHERE id_movimiento = ?"); $st->execute([$id]);
+        $st = $db->prepare("SELECT id_producto FROM movimientos WHERE id_movimiento = ?"); $st->execute([$id]);
         $viejo = $st->fetchColumn();
         if ($viejo === false) fallar($db, 'El movimiento no existe');
-        $codigos[] = $viejo;
+        $ids[] = $viejo;
     }
 
     if ($accion === 'eliminar') {
@@ -84,8 +85,8 @@ try {
         $f = DateTime::createFromFormat('Y-m-d', $fecha);
         if (!$f || $f->format('Y-m-d') !== $fecha) fallar($db, 'La fecha no es valida');
 
-        $codigo = trim($d['codigo'] ?? '');
-        if (!existe($db, 'productos', 'codigo', $codigo)) fallar($db, 'El producto no existe: registrelo primero');
+        $id_producto = (int)($d['id_producto'] ?? 0);
+        if (!existe($db, 'productos', 'id_producto', $id_producto)) fallar($db, 'El producto no existe: registrelo primero');
 
         $coment = trim($d['comentario'] ?? '');
         $prov = null; $cli = null;
@@ -99,23 +100,23 @@ try {
             fallar($db, 'El ajuste necesita un comentario que explique el motivo');
         }
 
-        $valores = [$tipo, $codigo, (int)$cantidad, $fecha, $prov, $cli, $coment];
+        $valores = [$tipo, $id_producto, (int)$cantidad, $fecha, $prov, $cli, $coment];
         if ($accion === 'crear') {
-            $db->prepare("INSERT INTO movimientos (tipo, codigo, cantidad, fecha, id_proveedor, id_cliente, comentario)
+            $db->prepare("INSERT INTO movimientos (tipo, id_producto, cantidad, fecha, id_proveedor, id_cliente, comentario)
                           VALUES (?,?,?,?,?,?,?)")->execute($valores);
             $texto = 'Movimiento registrado';
         } else {
-            $db->prepare("UPDATE movimientos SET tipo=?, codigo=?, cantidad=?, fecha=?, id_proveedor=?, id_cliente=?, comentario=?
+            $db->prepare("UPDATE movimientos SET tipo=?, id_producto=?, cantidad=?, fecha=?, id_proveedor=?, id_cliente=?, comentario=?
                           WHERE id_movimiento = ?")->execute([...$valores, $id]);
             $texto = 'Movimiento actualizado';
         }
-        $codigos[] = $codigo;
+        $ids[] = $id_producto;
     } else {
         fallar($db, 'Accion no valida');
     }
 
     // ----- Regla de oro: el inventario nunca puede quedar negativo -----
-    $malo = existenciaNegativa($db, $codigos);
+    $malo = existenciaNegativa($db, $ids);
     if ($malo !== null) fallar($db, "Operacion rechazada: el producto $malo quedaria con existencia negativa");
 
     $db->commit();
