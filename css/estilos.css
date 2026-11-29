@@ -444,3 +444,134 @@ button:hover {
     transition: none !important;
   }
 }
+
+/* Reportes: reglas aisladas de esta página */
+body[data-tipo="REPORTE"] .crud {
+  display: grid;
+  gap: 20px;
+  margin-top: 28px;
+}
+
+body[data-tipo="REPORTE"] #formulario {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) repeat(2, minmax(160px, 1fr));
+  align-items: end;
+  gap: 16px;
+  padding: 22px;
+  border-top: 5px solid var(--cinta);
+}
+
+body[data-tipo="REPORTE"] #titulo-form {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #d6d8d3;
+}
+
+body[data-tipo="REPORTE"] #formulario label {
+  display: block;
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+body[data-tipo="REPORTE"] #formulario select,
+body[data-tipo="REPORTE"] #formulario input[type="date"] {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 9px 11px;
+  color: var(--tinta);
+  background: #fff;
+  border: 1px solid #aeb5b5;
+  border-radius: 4px;
+  font: 400 1rem 'Barlow', system-ui, sans-serif;
+}
+
+body[data-tipo="REPORTE"] #formulario select:focus,
+body[data-tipo="REPORTE"] #formulario input[type="date"]:focus {
+  outline: 3px solid var(--cinta);
+  outline-offset: 1px;
+}
+
+body[data-tipo="REPORTE"] #grupo-fechas {
+  display: contents;
+}
+
+body[data-tipo="REPORTE"] .crud > .panel:not(#formulario) {
+  min-width: 0;
+  padding: 22px;
+  border-top: 5px solid var(--tinta);
+}
+
+body[data-tipo="REPORTE"] #totales {
+  min-height: 1.5em;
+  margin-bottom: 14px;
+  color: #55616c;
+  font-weight: 600;
+}
+
+body[data-tipo="REPORTE"] #tabla_Reporte {
+  min-width: 850px;
+}
+
+body[data-tipo="REPORTE"] #tabla_Reporte th {
+  padding: 11px 12px;
+  color: #fff;
+  background: var(--tinta);
+  border: 0;
+  font-size: .88rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+body[data-tipo="REPORTE"] #tabla_Reporte td {
+  padding: 11px 12px;
+  vertical-align: top;
+}
+
+body[data-tipo="REPORTE"] #tabla_Reporte tbody tr:nth-child(even) {
+  background: #f0f0eb;
+}
+
+body[data-tipo="REPORTE"] #tabla_Reporte tbody tr:hover {
+  background: #fff4c7;
+}
+
+body[data-tipo="REPORTE"] .crud > .fila {
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 760px) {
+  body[data-tipo="REPORTE"] #formulario {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px;
+  }
+
+  body[data-tipo="REPORTE"] #titulo-form {
+    grid-column: auto;
+  }
+
+  body[data-tipo="REPORTE"] #grupo-fechas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  body[data-tipo="REPORTE"] .crud > .fila {
+    flex-wrap: wrap;
+  }
+
+  body[data-tipo="REPORTE"] .crud > .fila button {
+    flex: 1 1 150px;
+  }
+}
+
+@media (max-width: 420px) {
+  body[data-tipo="REPORTE"] #grupo-fechas {
+    grid-template-columns: 1fr;
+  }
+}
