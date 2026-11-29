@@ -5,6 +5,7 @@
   --papel: #f8f7f2;
   --alerta: #d6452b;
   --ok: #1b8a6b;
+  --logo: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDeJbSzItwERHBA1JQs-gYNvDdBPnc0xjZcA&s');
 }
 
 * {
@@ -41,6 +42,18 @@ h2 {
   width: 96px;
   padding-top: 108px;
   background: var(--tinta);
+}
+
+.menu::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  background: var(--logo) center / contain no-repeat;
+  transform: translateX(-50%);
+  border-radius: 15px;
 }
 
 .menu a {
@@ -410,6 +423,10 @@ button:hover {
     width: auto;
     height: 64px;
     padding: 0 8px;
+  }
+
+  .menu::before {
+    display: none;
   }
 
   .menu a {
