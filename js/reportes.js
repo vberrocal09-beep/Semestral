@@ -12,7 +12,6 @@ const ETIQUETA = {
   'AJUSTE+': 'Ajuste (+)',
   'AJUSTE-': 'Ajuste (-)'
 };
-const SIGNO = { 'ENTRADA': 1, 'AJUSTE+': 1, 'SALIDA': -1, 'AJUSTE-': -1 };
 let datosReporte = [];
 
 function mostrarError(texto) {
@@ -55,52 +54,22 @@ function cargarProductos() {
     });
 }
 
-function calcularSaldos(datos) {
-  const saldos = Object.create(null);
-  const acumulados = Object.create(null);
-  // La consulta llega de más reciente a más antiguo; se calcula al revés.
-  datos.slice().reverse().forEach((movimiento) => {
-    const producto = movimiento.codigo;
-    acumulados[producto] = (acumulados[producto] || 0) +
-      (SIGNO[movimiento.tipo] || 0) * Number(movimiento.cantidad || 0);
-    saldos[movimiento.id_movimiento] = acumulados[producto];
-  });
-  return saldos;
-}
-
 function pintar(datos) {
   datosReporte = Array.isArray(datos) ? datos : [];
-  const saldos = calcularSaldos(datosReporte);
   const cuerpo = $('tablaReporte_datos');
 
   cuerpo.innerHTML = datosReporte.length
     ? datosReporte.map((movimiento) => '<tr>' +
         '<td>' + esc(movimiento.fecha) + '</td>' +
         '<td>' + esc(ETIQUETA[movimiento.tipo] || movimiento.tipo) + '</td>' +
-        '<td>' + esc(movimiento.producto) + '</td>' +
+        '<td>' + esc((movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || '')) + '</td>' +
         '<td>' + esc(movimiento.cantidad) + '</td>' +
         '<td>' + esc(movimiento.tercero) + '</td>' +
         '<td>' + esc(movimiento.comentario) + '</td>' +
-        '<td>' + esc(saldos[movimiento.id_movimiento]) + '</td>' +
       '</tr>').join('')
-    : '<tr><td colspan="7" class="vacio">No hay movimientos con esos filtros.</td></tr>';
+    : '<tr><td colspan="6" class="vacio">No hay movimientos con esos filtros.</td></tr>';
 
-  const totales = { 'ENTRADA': 0, 'SALIDA': 0, 'AJUSTE+': 0, 'AJUSTE-': 0 };
-  datosReporte.forEach((movimiento) => {
-    if (Object.prototype.hasOwnProperty.call(totales, movimiento.tipo)) {
-      totales[movimiento.tipo] += Number(movimiento.cantidad || 0);
-    }
-  });
-  const neto = totales['ENTRADA'] + totales['AJUSTE+'] - totales['SALIDA'] - totales['AJUSTE-'];
-  const resumen = $('totales');
-  if (resumen) {
-    resumen.textContent = 'Movimientos: ' + datosReporte.length +
-      ' | Entradas: ' + totales['ENTRADA'] +
-      ' | Salidas: ' + totales['SALIDA'] +
-      ' | Ajustes (+): ' + totales['AJUSTE+'] +
-      ' | Ajustes (-): ' + totales['AJUSTE-'] +
-      ' | Neto del período: ' + neto;
-  }
+
 }
 
 function consultar() {
@@ -126,9 +95,7 @@ function consultar() {
     .catch((error) => {
       console.error('Error al consultar el reporte:', error);
       datosReporte = [];
-      $('tablaReporte_datos').innerHTML = '<tr><td colspan="7" class="vacio">Ocurrió un error al consultar el reporte.</td></tr>';
-      const resumen = $('totales');
-      if (resumen) resumen.textContent = '';
+      $('tablaReporte_datos').innerHTML = '<tr><td colspan="6" class="vacio">Ocurrió un error al consultar el reporte.</td></tr>';
       mostrarError(error.message || 'No se pudo cargar el reporte.');
     });
 }
@@ -155,17 +122,15 @@ function exportarCSV() {
     mostrarError('No hay datos para exportar.');
     return;
   }
-  const saldos = calcularSaldos(datosReporte);
   const filas = [
-    ['Fecha', 'Movimiento', 'Producto', 'Cantidad', 'Proveedor / Cliente', 'Comentario', 'Total'],
+    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Proveedor / Cliente', 'Comentario'],
     ...datosReporte.map((movimiento) => [
       movimiento.fecha,
       ETIQUETA[movimiento.tipo] || movimiento.tipo,
-      movimiento.producto,
+      (movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || ''),
       movimiento.cantidad,
       movimiento.tercero,
-      movimiento.comentario,
-      saldos[movimiento.id_movimiento]
+      movimiento.comentario
     ])
   ];
   const csv = '\uFEFF' + filas.map((fila) => fila.map((valor) =>
