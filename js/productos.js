@@ -39,6 +39,7 @@ async function cargar() {
     ? productos.map((p) => `<tr>
         <td>${limpiar(p.id_producto)}</td><td>${limpiar(p.descripcion)}</td>
         <td>${limpiar(p.marca)}</td><td>${limpiar(p.unidad)}</td>
+        <td>${Number(p.costo).toFixed(2)}</td><td>${Number(p.precio).toFixed(2)}</td>
         <td>${p.itbms == 1 ? 'Sí' : 'No'}</td><td>${limpiar(p.comentario)}</td>
         <td class="acciones">
           <button data-accion="editar" data-id="${limpiar(p.id_producto)}" class="editar">Editar</button>
