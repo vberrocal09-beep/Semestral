@@ -37,7 +37,7 @@ function llenar(select, items, campoValor, campoTexto, vacio) {
 }
 // Muestra la existencia actual del producto elegido
 function mostrarExistencia() {
-  const p = catalogos.productos.find(function (x) { return x.codigo === $('codigo').value; });
+  const p = catalogos.productos.find(function (x) { return String(x.id_producto) === $('codigo').value; });
   $('existencia').textContent = p ? 'Existencia actual: ' + p.existencia + ' unidades' : 'Elija un producto para ver su existencia.';
 }
 
@@ -45,7 +45,7 @@ function mostrarExistencia() {
 function cargarCatalogos() {
   return fetch(API + '?catalogos=1').then(function (r) { return r.json(); }).then(function (c) {
     catalogos = c;
-    llenar($('codigo'), c.productos, 'codigo', function (p) { return p.codigo + ' - ' + p.descripcion; }, 'Seleccione un producto');
+    llenar($('codigo'), c.productos, 'id_producto', function (p) { return p.id_producto + ' - ' + p.descripcion; }, 'Seleccione un producto');
     llenar($('id_proveedor'), c.proveedores, 'id_proveedor', function (p) { return p.nombre; }, 'Seleccione un proveedor');
     llenar($('id_cliente'), c.clientes, 'id_cliente', function (p) { return p.nombre; }, 'Seleccione un cliente');
     mostrarExistencia();
@@ -88,10 +88,10 @@ $('formulario').addEventListener('submit', function (e) {
   const cantidad = Number($('cantidad').value);
   const datos = {
     accion: editandoId ? 'modificar' : 'crear', id_movimiento: editandoId, tipo: tipo,
-    codigo: $('codigo').value, cantidad: $('cantidad').value, fecha: $('fecha').value,
+    id_producto: $('codigo').value, cantidad: $('cantidad').value, fecha: $('fecha').value,
     id_proveedor: $('id_proveedor').value, id_cliente: $('id_cliente').value, comentario: $('comentario').value.trim()
   };
-  if (!datos.codigo) { avisar('Seleccione un producto.', false); return; }
+  if (!datos.id_producto) { avisar('Seleccione un producto.', false); return; }
   if (!Number.isInteger(cantidad) || cantidad < 1) { avisar('La cantidad debe ser un entero mayor que cero.', false); return; }
   if (!datos.fecha) { avisar('Indique la fecha.', false); return; }
   if (tipo === 'ENTRADA' && !datos.id_proveedor) { avisar('Seleccione un proveedor.', false); return; }
@@ -99,7 +99,7 @@ $('formulario').addEventListener('submit', function (e) {
   if (TIPO === 'AJUSTE' && !datos.comentario) { avisar('Explique el motivo del ajuste en el comentario.', false); return; }
 
   // Aviso rapido de existencia (al crear). El servidor siempre hace la validacion final.
-  const p = catalogos.productos.find(function (x) { return x.codigo === datos.codigo; });
+  const p = catalogos.productos.find(function (x) { return String(x.id_producto) === String(datos.id_producto); });
   if (!editandoId && (tipo === 'SALIDA' || tipo === 'AJUSTE-') && p && cantidad > Number(p.existencia)) {
     avisar('Existencia insuficiente: solo hay ' + p.existencia + ' unidades.', false); return;
   }
@@ -118,7 +118,7 @@ $('tabla').addEventListener('click', function (e) {
 
   if (b.dataset.accion === 'editar') {
     editandoId = id;
-    $('codigo').value = m.codigo; $('cantidad').value = m.cantidad; $('fecha').value = m.fecha;
+    $('codigo').value = m.id_producto; $('cantidad').value = m.cantidad; $('fecha').value = m.fecha;
     $('id_proveedor').value = m.id_proveedor || ''; $('id_cliente').value = m.id_cliente || '';
     $('comentario').value = m.comentario || '';
     if (TIPO === 'AJUSTE') $('signo').value = m.tipo.slice(-1);
