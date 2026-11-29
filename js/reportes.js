@@ -13,6 +13,7 @@ const ETIQUETA = {
   'AJUSTE-': 'Ajuste (-)'
 };
 let datosReporte = [];
+let totalesPorMovimiento = new Map();
 
 function mostrarError(texto) {
   $('mensaje').textContent = texto;
@@ -54,9 +55,29 @@ function cargarProductos() {
     });
 }
 
+function calcularTotales(datos) {
+  const acumulado = { 'ENTRADA': 0, 'SALIDA': 0 };
+  const totales = new Map();
+  datos.slice().sort((a, b) =>
+    String(a.fecha).localeCompare(String(b.fecha)) || Number(a.id_movimiento) - Number(b.id_movimiento)
+  ).forEach((movimiento) => {
+    if (movimiento.tipo in acumulado) {
+      acumulado[movimiento.tipo] += Number(movimiento.cantidad) || 0;
+      totales.set(movimiento, acumulado[movimiento.tipo]);
+    }
+  });
+  return { totales, acumulado };
+}
+
 function pintar(datos) {
   datosReporte = Array.isArray(datos) ? datos : [];
   const cuerpo = $('tablaReporte_datos');
+  const { totales, acumulado } = calcularTotales(datosReporte);
+  totalesPorMovimiento = totales;
+
+  $('totales').textContent = datosReporte.length
+    ? 'Total entradas: ' + acumulado.ENTRADA + ' | Total salidas: ' + acumulado.SALIDA
+    : '';
 
   cuerpo.innerHTML = datosReporte.length
     ? datosReporte.map((movimiento) => '<tr>' +
@@ -66,10 +87,9 @@ function pintar(datos) {
         '<td>' + esc(movimiento.cantidad) + '</td>' +
         '<td>' + esc(movimiento.tercero) + '</td>' +
         '<td>' + esc(movimiento.comentario) + '</td>' +
+        '<td>' + (totales.has(movimiento) ? esc(totales.get(movimiento)) : '-') + '</td>' +
       '</tr>').join('')
-    : '<tr><td colspan="6" class="vacio">No hay movimientos con esos filtros.</td></tr>';
-
-
+    : '<tr><td colspan="7" class="vacio">No hay movimientos con esos filtros.</td></tr>';
 }
 
 function consultar() {
@@ -95,7 +115,8 @@ function consultar() {
     .catch((error) => {
       console.error('Error al consultar el reporte:', error);
       datosReporte = [];
-      $('tablaReporte_datos').innerHTML = '<tr><td colspan="6" class="vacio">Ocurrió un error al consultar el reporte.</td></tr>';
+      $('totales').textContent = '';
+      $('tablaReporte_datos').innerHTML = '<tr><td colspan="7" class="vacio">Ocurrió un error al consultar el reporte.</td></tr>';
       mostrarError(error.message || 'No se pudo cargar el reporte.');
     });
 }
@@ -123,14 +144,15 @@ function exportarCSV() {
     return;
   }
   const filas = [
-    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Proveedor / Cliente', 'Comentario'],
+    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Proveedor / Cliente', 'Comentario', 'Total'],
     ...datosReporte.map((movimiento) => [
       movimiento.fecha,
       ETIQUETA[movimiento.tipo] || movimiento.tipo,
       (movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || ''),
       movimiento.cantidad,
       movimiento.tercero,
-      movimiento.comentario
+      movimiento.comentario,
+      totalesPorMovimiento.has(movimiento) ? totalesPorMovimiento.get(movimiento) : '-'
     ])
   ];
   const csv = '\uFEFF' + filas.map((fila) => fila.map((valor) =>
