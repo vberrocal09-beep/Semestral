@@ -125,3 +125,8 @@ $('comentario').addEventListener('input', () => {
 ['costo', 'precio'].forEach((id) => $(id).addEventListener('keydown', (e) => {
   if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault();   // sin notación científica ni negativos
 }));
+
+['descripcion', 'marca', 'unidad', 'comentario'].forEach((id) => $(id).addEventListener('input', () => {
+  const limpio = $(id).value.replace(/^ +/, '').replace(/ {2,}/g, ' ');
+  if (limpio !== $(id).value) $(id).value = limpio;
+}));

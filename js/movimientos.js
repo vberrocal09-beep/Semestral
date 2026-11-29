@@ -136,3 +136,8 @@ $('cancelar').addEventListener('click', limpiarFormulario);
 
 limpiarFormulario();
 cargarCatalogos().then(cargarLista).catch(function () { avisar('No se pudo cargar la información. Revise la conexión.', false); });
+
+['comentario'].forEach((id) => $(id).addEventListener('input', () => {
+  const limpio = $(id).value.replace(/^ +/, '').replace(/ {2,}/g, ' ');
+  if (limpio !== $(id).value) $(id).value = limpio;
+}));

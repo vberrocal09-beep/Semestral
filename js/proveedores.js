@@ -122,3 +122,8 @@ $('direccion').addEventListener('input', () => {
 $('comentario').addEventListener('input', () => {
   $('comentario').value = $('comentario').value.replace(/[^\p{L}\d\s.,;:!?¿¡()'"%&#\/@+-]/gu, '');
 });
+
+['nombre', 'direccion', 'comentario'].forEach((id) => $(id).addEventListener('input', () => {
+  const limpio = $(id).value.replace(/^ +/, '').replace(/ {2,}/g, ' ');
+  if (limpio !== $(id).value) $(id).value = limpio;
+}));
