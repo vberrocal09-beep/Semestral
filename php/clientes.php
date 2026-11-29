@@ -6,6 +6,7 @@
    Mismo patron que productos.php; la llave es id_cliente (autonumerico).
    ========================================================== */
 require 'conexion.php';                        // trae $db
+require 'eliminar.php';                        // trae eliminar_y_guardar()
 header('Content-Type: application/json; charset=utf-8');
 
 // Respuesta rapida: {ok: true/false, mensaje: "..."}
@@ -28,21 +29,38 @@ $id     = (int)($d['id_cliente'] ?? 0);
 try {
     // ---------- ELIMINAR (DELETE) ----------
     if ($accion === 'eliminar') {
-        $db->prepare("DELETE FROM clientes WHERE id_cliente = ?")->execute([$id]);
+        // Copia el cliente a clientes_eliminados y lo borra de clientes
+        if (!eliminar_y_guardar($db, 'clientes', 'id_cliente', $id)) {
+            responder(false, 'El cliente no existe');
+        }
         responder(true, 'Cliente eliminado');
     }
 
     // ---------- Validaciones del servidor (crear y modificar) ----------
-    $nombre = trim($d['nombre'] ?? '');
-    $correo = trim($d['correo'] ?? '');
-    if ($nombre === '') {
+    $reglas = [
+        'nombre'     => ['/^[\p{L}\d .,&#\'()-]+$/u',             'El nombre contiene caracteres no permitidos'],
+        'telefono'   => ['/^\d{4}-\d{4}$/',                       'El teléfono debe tener el formato XXXX-XXXX'],
+        'correo'     => ['/^[a-zA-Z0-9@._+-]+$/',                 'El correo no tiene un formato valido'],
+        'direccion'  => ['~^[\p{L}\d .,#/°()\'-]+$~u',            'La direccion contiene caracteres no permitidos'],
+        'comentario' => ['~^[\p{L}\d\s.,;:!?¿¡()\'"%&#/@+-]+$~u', 'El comentario contiene caracteres no permitidos'],
+    ];
+
+    $v = [];
+    foreach ($reglas as $campo => [$patron, $error]) {
+        $v[$campo] = trim($d[$campo] ?? '');
+        if ($v[$campo] !== '' && !preg_match($patron, $v[$campo])) {
+            responder(false, $error);
+        }
+    }
+
+    if ($v['nombre'] === '') {
         responder(false, 'El nombre es obligatorio');
     }
-    if ($correo !== '' && !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+    if ($v['correo'] !== '' && !filter_var($v['correo'], FILTER_VALIDATE_EMAIL)) {
         responder(false, 'El correo no tiene un formato valido');
     }
-    $datos = [$nombre, trim($d['telefono'] ?? ''), $correo,
-              trim($d['direccion'] ?? ''), trim($d['comentario'] ?? '')];
+
+    $datos = [$v['nombre'], $v['telefono'], $v['correo'], $v['direccion'], $v['comentario']];
 
     // ---------- CREAR (CREATE) ----------
     if ($accion === 'crear') {
@@ -65,31 +83,3 @@ try {
     if ($cod == 1451) responder(false, 'No se puede eliminar: el cliente tiene movimientos registrados');
     responder(false, 'Error en la base de datos');
 }
-
-// Validaciones
-$reglas = [
-    'nombre'     => ['/^[\p{L}\d .,&#\'()-]+$/u',             'El nombre contiene caracteres no permitidos'],
-    'telefono'   => ['/^\d{4}-\d{4}$/',                       'El teléfono debe tener el formato XXXX-XXXX'],
-    'correo'     => ['/^[a-zA-Z0-9@._+-]+$/',                 'El correo no tiene un formato valido'],
-    'direccion'  => ['~^[\p{L}\d .,#/°()\'-]+$~u',            'La direccion contiene caracteres no permitidos'],
-    'comentario' => ['~^[\p{L}\d\s.,;:!?¿¡()\'"%&#/@+-]+$~u', 'El comentario contiene caracteres no permitidos'],
-];
-
-$v = [];
-foreach ($reglas as $campo => [$patron, $error]) {
-    $v[$campo] = trim($d[$campo] ?? '');
-    if ($v[$campo] !== '' && !preg_match($patron, $v[$campo])) {
-        responder(false, $error);
-    }
-}
-
-if ($v['nombre'] === '') {
-    responder(false, 'El nombre es obligatorio');
-}
-if ($v['correo'] !== '' && !filter_var($v['correo'], FILTER_VALIDATE_EMAIL)) {
-    responder(false, 'El correo no tiene un formato valido');
-}
-
-$datos = [$v['nombre'], $v['telefono'], $v['correo'], $v['direccion'], $v['comentario']];
-
-

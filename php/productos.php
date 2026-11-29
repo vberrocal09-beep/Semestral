@@ -7,6 +7,7 @@
    PATRON: clientes.php y proveedores.php se hacen copiando este archivo.
    ========================================================== */
 require 'conexion.php';                        // trae $db
+require 'eliminar.php';                        // trae eliminar_y_guardar()
 header('Content-Type: application/json; charset=utf-8');
 
 // Respuesta rapida: {ok: true/false, mensaje: "..."}
@@ -30,7 +31,10 @@ try {
     // ---------- ELIMINAR (DELETE) ----------
     if ($accion === 'eliminar') {
         if ($id_producto <= 0) responder(false, 'Producto no valido');
-        $db->prepare("DELETE FROM productos WHERE id_producto = ?")->execute([$id_producto]);
+        // Copia el producto a productos_eliminados y lo borra de productos
+        if (!eliminar_y_guardar($db, 'productos', 'id_producto', $id_producto)) {
+            responder(false, 'El producto no existe');
+        }
         responder(true, 'Producto eliminado');
     }
 

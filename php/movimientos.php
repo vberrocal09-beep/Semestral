@@ -9,6 +9,7 @@
    producto quedaria negativo, se deshace todo (rollback) y se avisa.
    ========================================================== */
 require 'conexion.php';                        // trae $db
+require 'eliminar.php';                        // trae eliminar_y_guardar()
 header('Content-Type: application/json; charset=utf-8');
 
 function responder($ok, $mensaje) { echo json_encode(['ok' => $ok, 'mensaje' => $mensaje]); exit; }
@@ -71,7 +72,9 @@ try {
     }
 
     if ($accion === 'eliminar') {
-        $db->prepare("DELETE FROM movimientos WHERE id_movimiento = ?")->execute([$id]);
+        // Copia el movimiento a movimientos_eliminados y lo borra de movimientos
+        // (ya estamos dentro de una transaccion: si la existencia queda negativa, se deshace todo)
+        if (!eliminar_y_guardar($db, 'movimientos', 'id_movimiento', $id)) fallar($db, 'El movimiento no existe');
         $texto = 'Movimiento eliminado';
     } elseif ($accion === 'crear' || $accion === 'modificar') {
         // ----- Validaciones -----
