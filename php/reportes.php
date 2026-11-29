@@ -39,6 +39,7 @@ try {
                 m.id_producto AS codigo,
                 p.descripcion AS producto,
                 m.cantidad,
+                CASE m.tipo WHEN 'ENTRADA' THEN m.cantidad * p.costo WHEN 'SALIDA' THEN m.cantidad * p.precio ELSE NULL END AS total,
                 m.fecha,
                 COALESCE(pr.nombre, c.nombre, '-') AS tercero,
                 COALESCE(m.comentario, '') AS comentario

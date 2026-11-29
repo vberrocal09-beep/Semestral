@@ -42,10 +42,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $grupos = ['ENTRADA' => ['ENTRADA'], 'SALIDA' => ['SALIDA'], 'AJUSTE' => ['AJUSTE+', 'AJUSTE-']];
     $tipos  = $grupos[$_GET['tipo'] ?? ''] ?? ['ENTRADA', 'SALIDA', 'AJUSTE+', 'AJUSTE-'];
     $marcas = implode(',', array_fill(0, count($tipos), '?'));
-    $st = $db->prepare("SELECT m.id_movimiento, m.tipo, m.id_producto, p.descripcion AS producto, m.cantidad, m.fecha,
+    $st = $db->prepare("SELECT m.id_movimiento, m.tipo, m.id_producto, p.descripcion AS producto, m.cantidad,
+                               CASE m.tipo WHEN 'ENTRADA' THEN m.cantidad * p.costo WHEN 'SALIDA' THEN m.cantidad * p.precio ELSE NULL END AS total, m.fecha,
                                m.id_proveedor, m.id_cliente, COALESCE(pr.nombre, c.nombre, '-') AS tercero, m.comentario
                         FROM movimientos m
-                        JOIN productos p ON p.id_producto = m.id_producto
+                        INNER JOIN productos p ON p.id_producto = m.id_producto
                         LEFT JOIN proveedores pr ON pr.id_proveedor = m.id_proveedor
                         LEFT JOIN clientes c ON c.id_cliente = m.id_cliente
                         WHERE m.tipo IN ($marcas) ORDER BY m.fecha DESC, m.id_movimiento DESC");

@@ -13,7 +13,6 @@ const ETIQUETA = {
   'AJUSTE-': 'Ajuste (-)'
 };
 let datosReporte = [];
-let totalesPorMovimiento = new Map();
 
 function mostrarError(texto) {
   $('mensaje').textContent = texto;
@@ -55,28 +54,25 @@ function cargarProductos() {
     });
 }
 
-function calcularTotales(datos) {
-  const acumulado = { 'ENTRADA': 0, 'SALIDA': 0 };
-  const totales = new Map();
-  datos.slice().sort((a, b) =>
-    String(a.fecha).localeCompare(String(b.fecha)) || Number(a.id_movimiento) - Number(b.id_movimiento)
-  ).forEach((movimiento) => {
-    if (movimiento.tipo in acumulado) {
-      acumulado[movimiento.tipo] += Number(movimiento.cantidad) || 0;
-      totales.set(movimiento, acumulado[movimiento.tipo]);
-    }
-  });
-  return { totales, acumulado };
+function totalMovimiento(movimiento) {
+  return movimiento.total == null ? null : Number(movimiento.total);
+}
+
+function formatoTotal(movimiento) {
+  const total = totalMovimiento(movimiento);
+  return total === null ? '—' : total.toFixed(2);
 }
 
 function pintar(datos) {
   datosReporte = Array.isArray(datos) ? datos : [];
   const cuerpo = $('tablaReporte_datos');
-  const { totales, acumulado } = calcularTotales(datosReporte);
-  totalesPorMovimiento = totales;
+  const suma = { 'ENTRADA': 0, 'SALIDA': 0 };
+  datosReporte.forEach((movimiento) => {
+    if (movimiento.tipo in suma) suma[movimiento.tipo] += totalMovimiento(movimiento);
+  });
 
   $('totales').textContent = datosReporte.length
-    ? 'Total entradas: ' + acumulado.ENTRADA + ' | Total salidas: ' + acumulado.SALIDA
+    ? 'Total entradas: ' + suma.ENTRADA.toFixed(2) + ' | Total salidas: ' + suma.SALIDA.toFixed(2)
     : '';
 
   cuerpo.innerHTML = datosReporte.length
@@ -85,9 +81,9 @@ function pintar(datos) {
         '<td>' + esc(ETIQUETA[movimiento.tipo] || movimiento.tipo) + '</td>' +
         '<td>' + esc((movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || '')) + '</td>' +
         '<td>' + esc(movimiento.cantidad) + '</td>' +
+        '<td>' + formatoTotal(movimiento) + '</td>' +
         '<td>' + esc(movimiento.tercero) + '</td>' +
         '<td>' + esc(movimiento.comentario) + '</td>' +
-        '<td>' + (totales.has(movimiento) ? esc(totales.get(movimiento)) : '-') + '</td>' +
       '</tr>').join('')
     : '<tr><td colspan="7" class="vacio">No hay movimientos con esos filtros.</td></tr>';
 }
@@ -144,15 +140,15 @@ function exportarCSV() {
     return;
   }
   const filas = [
-    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Proveedor / Cliente', 'Comentario', 'Total'],
+    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Total', 'Proveedor / Cliente', 'Comentario'],
     ...datosReporte.map((movimiento) => [
       movimiento.fecha,
       ETIQUETA[movimiento.tipo] || movimiento.tipo,
       (movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || ''),
       movimiento.cantidad,
+      formatoTotal(movimiento),
       movimiento.tercero,
-      movimiento.comentario,
-      totalesPorMovimiento.has(movimiento) ? totalesPorMovimiento.get(movimiento) : '-'
+      movimiento.comentario
     ])
   ];
   const csv = '\uFEFF' + filas.map((fila) => fila.map((valor) =>
