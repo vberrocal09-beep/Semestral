@@ -1,50 +1,77 @@
 <!DOCTYPE html>
+<!-- pagina del sistema de control de mercancia de Distribuciones Logistica, S.A. (lang es indica que esta en español) -->
 <html lang="es">
 <head>
+  <!-- codificacion UTF-8 para que se vean bien las tildes y la ñ -->
   <meta charset="UTF-8">
+  <!-- hace que la pagina se adapte al tamaño de pantallas pequeñas como el celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- titulo que aparece en la pestaña del navegador -->
   <title>Despachos | Distribuciones Logística, S.A.</title>
 
+  <!-- fuentes Barlow y Barlow Condensed de Google Fonts (la condensada es para titulos y numeros) -->
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome: libreria de iconos que se usa en el menu -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <!-- nuestro archivo de estilos con todo el diseño del sistema -->
   <link rel="stylesheet" href="../css/estilos.css">
 </head>
+<!-- aqui empieza todo lo que se ve en pantalla -->
+<!-- data-tipo=SALIDA le dice a movimientos.js en que pantalla esta, asi un solo js sirve para entradas, despachos y ajustes -->
 <body data-tipo="SALIDA">
 
+  <!-- menu lateral de navegacion. Tiene un enlace con icono por cada modulo del sistema (el CSS lo deja fijo a la izquierda) -->
   <nav class="menu" aria-label="Módulos">
+    <!-- Inicio: vuelve al dashboard (el aria-label ayuda a los lectores de pantalla y el span es el texto que sale al pasar el mouse) -->
     <a href="../index.html" aria-label="Inicio"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+    <!-- Productos: registro y mantenimiento de los productos -->
     <a href="productos.html" aria-label="Productos"><i class="fa-solid fa-box"></i><span>Productos</span></a>
+    <!-- Proveedores: registro de quienes nos venden la mercancia -->
     <a href="proveedores.html" aria-label="Proveedores"><i class="fa-solid fa-building-user"></i><span>Proveedores</span></a>
+    <!-- Clientes: registro de a quienes se les despacha -->
     <a href="clientes.html" aria-label="Clientes"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
+    <!-- Entradas: mercancia que llega y suma al inventario -->
     <a href="entradas.html" aria-label="Entradas"><i class="fa-solid fa-plus"></i><span>Entradas</span></a>
+    <!-- Despachos: mercancia que sale y resta del inventario -->
     <a href="despachos.html" class="activa" aria-label="Despachos" aria-current="page"><i class="fa-solid fa-minus"></i><span>Despachos</span></a>
+    <!-- Ajustes: correcciones por el conteo fisico -->
     <a href="ajustes.html" aria-label="Ajustes"><i class="fa-solid fa-scale-balanced"></i><span>Ajustes</span></a>
+    <!-- Reportes: consultas por producto y fecha, con exportacion a CSV -->
     <a href="reportes.html" aria-label="Reportes"><i class="fa-solid fa-chart-column"></i><span>Reportes</span></a>
   </nav>
 
+  <!-- contenido principal: formulario fijo a la izquierda e historial a la derecha -->
   <main class="pagina-movimiento">
+    <!-- agrupa el formulario y la tabla -->
     <section class="crud">
+      <!-- formulario para registrar o modificar un movimiento. Es el mismo en las 3 pantallas y el JS esconde los campos que no se usan -->
       <form id="formulario" class="panel formulario">
+        <!-- titulo del formulario; el JS lo cambia entre Nuevo registro y Modificar registro -->
         <h2 id="titulo-form">Nuevo registro</h2>
 
+        <!-- lista desplegable con los productos registrados (la llena el JS desde la base de datos; un movimiento solo se puede hacer con un producto que exista) -->
         <label>Producto
           <select id="codigo" required></select>
         </label>
 
+        <!-- aqui el JS muestra cuantas unidades hay del producto elegido -->
         <p id="existencia" class="existencia"></p>
 
+        <!-- campo de proveedor: solo se muestra en Entradas -->
         <div id="grupo-proveedor">
           <label>Proveedor
             <select id="id_proveedor"></select>
           </label>
         </div>
 
+        <!-- campo de cliente: solo se muestra en Despachos -->
         <div id="grupo-cliente">
           <label>Cliente
             <select id="id_cliente"></select>
           </label>
         </div>
 
+        <!-- tipo de ajuste: solo se muestra en Ajustes (positivo suma y negativo resta) -->
         <div id="grupo-signo">
           <label>Tipo de ajuste
             <select id="signo">
@@ -54,37 +81,50 @@
           </label>
         </div>
 
+        <!-- cantidad y fecha en la misma fila -->
         <div class="fila">
+          <!-- cantidad: numero entero de 1 en adelante (min y step) y obligatoria -->
           <label>Cantidad
             <input id="cantidad" type="number" min="1" step="1" required>
           </label>
+          <!-- fecha del movimiento (obligatoria) -->
           <label>Fecha
             <input id="fecha" type="date" required>
           </label>
         </div>
 
+        <!-- comentario del movimiento, maximo 255 caracteres (en los ajustes es obligatorio porque explica el motivo) -->
         <label>Comentario
           <textarea id="comentario" rows="2" maxlength="255"></textarea>
         </label>
 
+        <!-- botones Guardar y Cancelar -->
         <div class="fila">
+          <!-- Guardar: envia el formulario (crea o modifica segun el modo) -->
           <button type="submit" class="principal-btn">Guardar</button>
+          <!-- Cancelar: limpia el formulario (type button para que no lo envie) -->
           <button type="button" id="cancelar" class="cancelar">Cancelar</button>
         </div>
       </form>
 
+      <!-- parte derecha: titulo, mensajes y tabla del historial -->
       <section class="lista-movimientos">
+        <!-- titulo de la pagina de Despachos: mercancia que sale hacia un cliente -->
         <header>
           <h1>Despachos</h1>
           <p>Registre la mercancía entregada a un cliente. Resta del inventario.</p>
         </header>
 
+        <!-- aqui el JS muestra los mensajes de exito o error -->
         <p id="mensaje" class="mensaje" role="status"></p>
 
+        <!-- caja con la tabla del historial -->
         <div class="panel">
           <h2>Historial</h2>
+          <!-- permite scroll horizontal si la tabla no cabe en pantalla -->
           <div class="tabla-scroll">
             <table>
+              <!-- encabezados de la tabla (la ultima columna vacia es para los botones Editar y Eliminar) -->
               <thead>
                 <tr>
                   <th>Fecha</th>
@@ -97,6 +137,7 @@
                   <th></th>
                 </tr>
               </thead>
+              <!-- el JS agrega aqui una fila por cada movimiento de este tipo -->
               <tbody id="tabla"></tbody>
             </table>
           </div>
@@ -105,6 +146,7 @@
     </section>
   </main>
 
+  <!-- script compartido por las 3 pantallas de movimientos; va al final para que el html ya exista -->
   <script src="../js/movimientos.js"></script>
 </body>
 </html>

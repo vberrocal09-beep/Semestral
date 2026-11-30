@@ -1,57 +1,82 @@
 <!DOCTYPE html>
+<!-- pagina del sistema de control de mercancia de Distribuciones Logistica, S.A. (lang es indica que esta en español) -->
 <html lang="es">
 <head>
+  <!-- codificacion UTF-8 para que se vean bien las tildes y la ñ -->
   <meta charset="UTF-8">
+  <!-- hace que la pagina se adapte al tamaño de pantallas pequeñas como el celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- titulo que aparece en la pestaña del navegador -->
   <title>Distribuciones Logística, S.A. | Dashboard</title>
 
+  <!-- fuentes Barlow y Barlow Condensed de Google Fonts (la condensada es para titulos y numeros) -->
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome: libreria de iconos que se usa en el menu -->
   <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <!-- nuestro archivo de estilos con todo el diseño del sistema -->
   <link rel="stylesheet" href="css/estilos.css">
 </head>
+<!-- aqui empieza todo lo que se ve en pantalla -->
 <body>
+  <!-- menu lateral de navegacion. Tiene un enlace con icono por cada modulo del sistema (el CSS lo deja fijo a la izquierda) -->
   <nav class="menu" aria-label="Módulos">
+    <!-- Inicio: vuelve al dashboard (el aria-label ayuda a los lectores de pantalla y el span es el texto que sale al pasar el mouse) -->
     <a href="index.html" class="activa" aria-label="Inicio" aria-current="page">
       <i class="fa-solid fa-house" aria-hidden="true"></i><span>Inicio</span>
     </a>
+    <!-- Productos: registro y mantenimiento de los productos -->
     <a href="paginas/productos.html" aria-label="Productos">
       <i class="fa-solid fa-box" aria-hidden="true"></i><span>Productos</span>
     </a>
+    <!-- Proveedores: registro de quienes nos venden la mercancia -->
     <a href="paginas/proveedores.html" aria-label="Proveedores">
       <i class="fa-solid fa-building-user" aria-hidden="true"></i><span>Proveedores</span>
     </a>
+    <!-- Clientes: registro de a quienes se les despacha -->
     <a href="paginas/clientes.html" aria-label="Clientes">
       <i class="fa-solid fa-users" aria-hidden="true"></i><span>Clientes</span>
     </a>
+    <!-- Entradas: mercancia que llega y suma al inventario -->
     <a href="paginas/entradas.html" aria-label="Entradas">
       <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Entradas</span>
     </a>
+    <!-- Despachos: mercancia que sale y resta del inventario -->
     <a href="paginas/despachos.html" aria-label="Despachos">
       <i class="fa-solid fa-minus" aria-hidden="true"></i><span>Despachos</span>
     </a>
+    <!-- Ajustes: correcciones por el conteo fisico -->
     <a href="paginas/ajustes.html" aria-label="Ajustes">
       <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><span>Ajustes</span>
     </a>
+    <!-- Reportes: consultas por producto y fecha, con exportacion a CSV -->
     <a href="paginas/reportes.html" aria-label="Reportes">
       <i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Reportes</span>
     </a>
   </nav>
 
+  <!-- contenido principal del dashboard -->
   <main>
+    <!-- encabezado con el nombre de la empresa -->
     <header>
       <h1>Distribuciones<br>Logística, S.A.</h1>
+      <!-- aqui el dashboard.js escribe la fecha de hoy -->
       <p id="hoy"></p>
     </header>
 
+    <!-- aqui sale un mensaje en rojo si falla la carga de los datos (role status lo anuncia a lectores de pantalla) -->
     <p id="aviso" class="mensaje" role="status"></p>
 
+    <!-- bloque de arriba: tarjeta grande de existencia a la izquierda y lista de numeros a la derecha -->
     <section class="resumen">
+      <!-- tarjeta amarilla con el total de unidades en bodega -->
       <div class="principal">
         <p>Unidades en bodega</p>
+        <!-- el 0 es solo el valor inicial; el JS lo cambia por el numero real -->
         <div class="numero" id="existencia">0</div>
       </div>
 
+      <!-- lista de numeros: productos registrados, entradas, salidas y ajustes (del mes actual) -->
       <div class="lista">
         <div>
           <span>Productos registrados</span>
@@ -59,10 +84,12 @@
         </div>
         <div>
           <span>Entradas</span>
+          <!-- las entradas van en verde (clase entra) -->
           <span class="numero entra" id="entradas">0</span>
         </div>
         <div>
           <span>Salidas</span>
+          <!-- las salidas van en rojo (clase sale) -->
           <span class="numero sale" id="salidas">0</span>
         </div>
         <div>
@@ -72,8 +99,11 @@
       </div>
     </section>
 
+    <!-- dos paneles lado a lado: resumen general y ultimos movimientos -->
     <section class="paneles">
+      <!-- panel izquierdo: resumen general y productos con poco stock -->
       <div class="panel">
+        <!-- conteos generales de la base de datos -->
         <h2>Resumen general</h2>
         <div class="lista">
           <div>
@@ -94,12 +124,16 @@
           </div>
         </div>
 
+        <!-- productos con pocas unidades -->
         <h2>Poco stock</h2>
+        <!-- el JS llena esta lista con los productos que tienen 5 unidades o menos -->
         <ul class="stock" id="bajo"></ul>
       </div>
 
+      <!-- panel derecho: tabla de los ultimos movimientos -->
       <div class="panel">
         <h2>Últimos movimientos</h2>
+        <!-- contenedor que permite scroll horizontal si la tabla no cabe -->
         <div class="tabla-scroll">
           <table>
             <thead>
@@ -111,12 +145,14 @@
                 <th>Comentario</th>
               </tr>
             </thead>
+            <!-- el JS agrega aqui una fila por cada movimiento reciente -->
             <tbody id="ultimos"></tbody>
           </table>
         </div>
       </div>
     </section>
 
+    <!-- tabla grande con la existencia de cada producto -->
     <section class="panel" style="margin-top: 28px;">
       <h2>Existencia por producto</h2>
       <div class="tabla-scroll">
@@ -130,12 +166,14 @@
               <th>Existencia</th>
             </tr>
           </thead>
+          <!-- el JS llena esta tabla con la existencia de todos los productos -->
           <tbody id="existencias"></tbody>
         </table>
       </div>
     </section>
   </main>
 
+  <!-- script del dashboard; va al final para que el html ya exista cuando se ejecute -->
   <script src="js/dashboard.js"></script>
 </body>
 </html>

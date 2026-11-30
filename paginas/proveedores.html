@@ -1,90 +1,123 @@
 <!DOCTYPE html>
+<!-- pagina del sistema de control de mercancia de Distribuciones Logistica, S.A. (lang es indica que esta en español) -->
 <html lang="es">
 <head>
+  <!-- codificacion UTF-8 para que se vean bien las tildes y la ñ -->
   <meta charset="UTF-8">
+  <!-- hace que la pagina se adapte al tamaño de pantallas pequeñas como el celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- titulo que aparece en la pestaña del navegador -->
   <title>Proveedores | Distribuciones Logística, S.A.</title>
 
+  <!-- fuentes Barlow y Barlow Condensed de Google Fonts (la condensada es para titulos y numeros) -->
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome: libreria de iconos que se usa en el menu -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <!-- nuestro archivo de estilos con todo el diseño del sistema -->
   <link rel="stylesheet" href="../css/estilos.css">
 </head>
+<!-- aqui empieza todo lo que se ve en pantalla -->
 <body>
 
+  <!-- menu lateral de navegacion. Tiene un enlace con icono por cada modulo del sistema (el CSS lo deja fijo a la izquierda) -->
   <nav class="menu" aria-label="Módulos">
+    <!-- Inicio: vuelve al dashboard (el aria-label ayuda a los lectores de pantalla y el span es el texto que sale al pasar el mouse) -->
     <a href="../index.html" aria-label="Inicio">
       <i class="fa-solid fa-house" aria-hidden="true"></i><span>Inicio</span>
     </a>
+    <!-- Productos: registro y mantenimiento de los productos -->
     <a href="productos.html" aria-label="Productos">
       <i class="fa-solid fa-box" aria-hidden="true"></i><span>Productos</span>
     </a>
+    <!-- Proveedores: registro de quienes nos venden la mercancia -->
     <a href="proveedores.html" class="activa" aria-label="Proveedores" aria-current="page">
       <i class="fa-solid fa-building-user" aria-hidden="true"></i><span>Proveedores</span>
     </a>
+    <!-- Clientes: registro de a quienes se les despacha -->
     <a href="clientes.html" aria-label="Clientes">
       <i class="fa-solid fa-users" aria-hidden="true"></i><span>Clientes</span>
     </a>
+    <!-- Entradas: mercancia que llega y suma al inventario -->
     <a href="entradas.html" aria-label="Entradas">
       <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Entradas</span>
     </a>
+    <!-- Despachos: mercancia que sale y resta del inventario -->
     <a href="despachos.html" aria-label="Despachos">
       <i class="fa-solid fa-minus" aria-hidden="true"></i><span>Despachos</span>
     </a>
+    <!-- Ajustes: correcciones por el conteo fisico -->
     <a href="ajustes.html" aria-label="Ajustes">
       <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><span>Ajustes</span>
     </a>
+    <!-- Reportes: consultas por producto y fecha, con exportacion a CSV -->
     <a href="reportes.html" aria-label="Reportes">
       <i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Reportes</span>
     </a>
   </nav>
 
+  <!-- contenido principal: formulario fijo a la izquierda y lista a la derecha -->
   <main class="pagina-productos">
+    <!-- formulario para crear o modificar un proveedor. No tiene boton de enviar por separado: el boton Guardar dispara el evento submit que atiende proveedores.js -->
     <form id="formulario" class="panel formulario">
+      <!-- titulo del formulario; el JS lo cambia entre Nuevo y Modificar -->
       <h2 id="titulo-form">Nuevo proveedor</h2>
 
+      <!-- nombre del proveedor (obligatorio) -->
       <label>
         Nombre
         <input id="nombre" required maxlength="100">
       </label>
 
+      <!-- telefono: el JS le agrega el guion solo, formato 6000-0000 -->
       <label>
         Teléfono
         <input id="telefono" type="tel" inputmode="numeric" maxlength="20" placeholder="6000-0000">
       </label>
 
+      <!-- correo electronico (opcional; el JS revisa que tenga formato valido) -->
       <label>
         Correo
         <input id="correo" type="email" maxlength="100">
       </label>
 
+      <!-- direccion del proveedor (opcional) -->
       <label>
         Dirección
         <input id="direccion" maxlength="200">
       </label>
 
+      <!-- comentario del registro -->
       <label>
         Comentario
         <textarea id="comentario" rows="3" maxlength="255"></textarea>
       </label>
 
+      <!-- botones Guardar y Cancelar uno al lado del otro -->
       <div class="fila">
+        <!-- Guardar: envia el formulario (crea o modifica segun el modo) -->
         <button type="submit" class="principal-btn">Guardar</button>
+        <!-- Cancelar: limpia el formulario (type button para que no lo envie) -->
         <button type="button" class="cancelar" id="cancelar">Cancelar</button>
       </div>
     </form>
 
+    <!-- parte derecha: titulo, mensajes y tabla con la lista de proveedores -->
     <section class="productos-lista">
+      <!-- titulo y una explicacion corta de la pagina -->
       <header>
         <h1>Proveedores</h1>
         <p>Registre los proveedores antes de crear movimientos.</p>
       </header>
 
+      <!-- aqui el JS muestra los mensajes de exito o error (role status lo anuncia a lectores de pantalla) -->
       <p id="mensaje" class="mensaje" role="status"></p>
 
+      <!-- caja con scroll horizontal para la tabla -->
       <div class="panel tabla-scroll">
         <h2>Lista de proveedores</h2>
 
         <table>
+          <!-- encabezados de la tabla (la ultima columna vacia es para los botones) -->
           <thead>
             <tr>
               <th>ID</th>
@@ -96,12 +129,14 @@
               <th></th>
             </tr>
           </thead>
+          <!-- el JS agrega aqui una fila por cada registro de la base de datos -->
           <tbody id="tabla"></tbody>
         </table>
       </div>
     </section>
   </main>
 
+  <!-- script que hace funcionar esta pagina; va al final para que el html ya exista -->
   <script src="../js/proveedores.js"></script>
 </body>
 </html>

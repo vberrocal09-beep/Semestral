@@ -1,36 +1,50 @@
+/* estilos.css: aqui esta todo el diseño del sistema (lo usan todas las paginas) */
+/* variables de color: si queremos cambiar un color se cambia aqui y se actualiza en todo el sistema */
 :root {
+  /* tinta: azul muy oscuro, se usa en el texto, el menu y los bordes */
   --tinta: #14202b;
+  /* cinta: amarillo como las cintas de seguridad, es el color de acento */
   --cinta: #ffc61a;
+  /* concreto: gris claro del fondo de la pagina */
   --concreto: #e9ebe8;
+  /* papel: blanco hueso de los paneles y formularios */
   --papel: #f8f7f2;
+  /* alerta: rojo para errores, salidas y poco stock */
   --alerta: #d6452b;
+  /* ok: verde para mensajes buenos y entradas */
   --ok: #1b8a6b;
+  /* ruta de la imagen del logo que se muestra arriba del menu */
   --logo: url('../img/logo.png');
 }
 
+/* reset general: box-sizing border-box hace que el padding no agrande el ancho y se quitan los margenes por defecto */
 * {
   box-sizing: border-box;
   margin: 0;
 }
 
+/* estilo base de toda la pagina: color del texto, fondo y fuente */
 body {
   color: var(--tinta);
   background: var(--concreto);
   font: 16px/1.5 'Barlow', system-ui, sans-serif;
 }
 
+/* los titulos y los numeros grandes usan la fuente condensada */
 h1,
 h2,
 .numero {
   font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 
+/* tamaño y espacio de los subtitulos */
 h2 {
   margin-bottom: 12px;
   font-size: 1.5rem;
 }
 
 /* Menú lateral */
+/* menu lateral: barra fija pegada a la izquierda, en columna y con los botones centrados */
 .menu {
   position: fixed;
   inset: 0 auto 0 0;
@@ -44,6 +58,7 @@ h2 {
   background: var(--tinta);
 }
 
+/* aqui se dibuja el logo con un pseudo-elemento ::before usando la variable --logo */
 .menu::before {
   content: '';
   position: absolute;
@@ -55,6 +70,7 @@ h2 {
   transform: translateX(-50%);
 }
 
+/* cada boton del menu es un cuadro con el icono centrado */
 .menu a {
   position: relative;
   display: grid;
@@ -67,7 +83,9 @@ h2 {
   border-radius: 14px;
 }
 
+/* tamaño de los iconos del menu */
 .menu a i,
+/* estilos por si en algun momento se usan iconos svg en vez de Font Awesome */
 .menu a svg {
   width: 24px;
   height: 24px;
@@ -82,11 +100,13 @@ h2 {
   stroke-linejoin: round;
 }
 
+/* el boton de la pagina donde estamos se pinta de amarillo */
 .menu a.activa {
   background: var(--cinta);
 }
 
 /* Tooltip del menú */
+/* el texto de cada boton esta escondido (opacity 0) y solo se ve como etiqueta al pasar el mouse */
 .menu span {
   position: absolute;
   top: 50%;
@@ -104,6 +124,7 @@ h2 {
   pointer-events: none;
 }
 
+/* al pasar el mouse o enfocar con el teclado se muestra la etiqueta */
 .menu a:hover span,
 .menu a:focus-visible span {
   opacity: 1;
@@ -111,23 +132,27 @@ h2 {
 }
 
 /* Contenido */
+/* contenido principal: se corre a la derecha para que no quede debajo del menu */
 main {
   max-width: 1200px;
   margin-left: 96px;
   padding: 40px clamp(20px, 5vw, 64px) 60px;
 }
 
+/* titulo grande de cada pagina; clamp hace que cambie de tamaño segun el ancho de la pantalla */
 main header h1 {
   font-size: clamp(2.6rem, 7vw, 4.6rem);
   line-height: .95;
 }
 
+/* texto pequeño debajo del titulo */
 main header p {
   margin-top: 8px;
   color: #55616c;
 }
 
 /* Dashboard */
+/* bloque de arriba del dashboard: dos columnas con grid */
 .resumen {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -135,6 +160,7 @@ main header p {
   margin: 36px 0;
 }
 
+/* tarjeta amarilla de las unidades en bodega */
 .principal {
   position: relative;
   overflow: hidden;
@@ -143,11 +169,13 @@ main header p {
   border-radius: 4px;
 }
 
+/* el contenido de la tarjeta queda por encima de las rayas de decoracion */
 .principal > * {
   position: relative;
   z-index: 1;
 }
 
+/* franjas diagonales negras de decoracion, como cinta de precaucion */
 .principal::after {
   position: absolute;
   top: 0;
@@ -165,12 +193,14 @@ main header p {
   pointer-events: none;
 }
 
+/* numeros grandes del dashboard */
 .numero {
   font-size: 5.5rem;
   line-height: 1;
   font-weight: 700;
 }
 
+/* cada fila de la lista: texto a la izquierda, numero a la derecha y una linea abajo */
 .lista div {
   display: flex;
   justify-content: space-between;
@@ -179,19 +209,23 @@ main header p {
   border-bottom: 2px solid var(--tinta);
 }
 
+/* los numeros de las listas son mas pequeños que el numero principal */
 .lista .numero {
   font-size: 2.4rem;
 }
 
+/* verde para las entradas */
 .entra {
   color: var(--ok);
 }
 
+/* rojo para las salidas y los productos con poco stock */
 .sale,
 .stock b {
   color: var(--alerta);
 }
 
+/* dos paneles lado a lado: uno mas angosto y otro mas ancho */
 .paneles {
   display: grid;
   grid-template-columns: 1fr 1.8fr;
@@ -199,12 +233,14 @@ main header p {
 }
 
 /* Paneles y tablas */
+/* caja clara donde van las tablas, listas y formularios */
 .panel {
   padding: 22px;
   background: var(--papel);
   border-radius: 4px;
 }
 
+/* cada producto de la lista de poco stock, con linea punteada abajo */
 .stock li {
   display: flex;
   justify-content: space-between;
@@ -214,33 +250,39 @@ main header p {
   border-bottom: 1px dashed #b9bdb8;
 }
 
+/* las tablas ocupan todo el ancho y sin espacio entre celdas */
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: .95rem;
 }
 
+/* encabezados de tabla con una linea gruesa abajo */
 th {
   padding: 6px 8px 6px 0;
   text-align: left;
   border-bottom: 2px solid var(--tinta);
 }
 
+/* celdas de tabla con una linea fina abajo */
 td {
   padding: 8px 8px 8px 0;
   border-bottom: 1px solid #d6d8d3;
 }
 
+/* mensaje gris cuando una tabla o lista no tiene datos */
 .vacio {
   padding: 10px 0;
   color: #6a757f;
 }
 
+/* si la tabla es mas ancha que la pantalla aparece una barra de scroll horizontal */
 .tabla-scroll {
   overflow-x: auto;
 }
 
 /* Formularios: todos usan class="panel formulario" */
+/* estilo base de los formularios (todos usan la clase panel formulario) */
 .formulario {
   padding: 16px;
   color: var(--tinta);
@@ -248,10 +290,12 @@ td {
   font-family: 'Barlow', system-ui, sans-serif;
 }
 
+/* titulo del formulario */
 .formulario h2 {
   margin-bottom: 10px;
 }
 
+/* cada etiqueta con su campo, una debajo de otra */
 .formulario label {
   display: block;
   margin-bottom: 10px;
@@ -259,6 +303,7 @@ td {
   font-weight: 600;
 }
 
+/* campos de texto, listas y areas de texto con borde oscuro y ancho completo */
 .formulario input,
 .formulario select,
 .formulario textarea {
@@ -273,31 +318,37 @@ td {
   font: 400 .95rem Arial, sans-serif;
 }
 
+/* cuando se hace click en un campo se le dibuja un contorno amarillo */
 .formulario input:focus,
 .formulario select:focus,
 .formulario textarea:focus {
   outline: 3px solid var(--cinta);
 }
 
+/* los campos de solo lectura se ven con fondo gris */
 .formulario input[readonly] {
   background: var(--concreto);
 }
 
+/* area de comentario con alto fijo y sin poder agrandarla */
 .formulario textarea {
   height: 130px;
   overflow-y: auto;
   resize: none;
 }
 
+/* pone elementos uno al lado del otro (botones o campos en la misma linea) */
 .fila {
   display: flex;
   gap: 12px;
 }
 
+/* dentro de una fila cada campo ocupa el mismo ancho */
 .fila label {
   flex: 1;
 }
 
+/* estilo base de todos los botones */
 button {
   padding: 9px 16px;
   color: var(--tinta);
@@ -308,19 +359,23 @@ button {
   cursor: pointer;
 }
 
+/* al pasar el mouse el boton se pone amarillo */
 button:hover {
   background: var(--cinta);
 }
 
+/* boton principal (Guardar y Exportar): fondo oscuro y letra blanca */
 .principal-btn {
   color: #fff;
   background: var(--tinta);
 }
 
+/* al pasar el mouse el boton principal se pone verde */
 .principal-btn:hover {
   background: var(--ok);
 }
 
+/* Cancelar y Eliminar se ponen rojos al pasar el mouse para avisar que son acciones de cuidado */
 .cancelar:hover,
 .peligro:hover {
   color: #fff;
@@ -328,45 +383,54 @@ button:hover {
   border-color: var(--alerta);
 }
 
+/* el boton Editar se pone morado al pasar el mouse */
 .editar:hover {
   color: #fff;
   background: #620462;
   border-color: #810781;
 }
 
+/* la celda de botones no se parte en dos lineas */
 .acciones {
   white-space: nowrap;
 }
 
+/* botones Editar y Eliminar de las tablas, mas pequeños */
 .acciones button {
   padding: 4px 10px;
   font-size: .85rem;
 }
 
+/* mensajes de exito o error de las pantallas */
 .mensaje {
   margin: 0 0 16px;
   font-weight: 600;
 }
 
+/* mensaje bueno en verde */
 .mensaje.bien {
   color: var(--ok);
 }
 
+/* mensaje de error en rojo */
 .mensaje.mal {
   color: var(--alerta);
 }
 
+/* texto pequeño que muestra la existencia del producto elegido */
 .existencia {
   margin: -4px 0 10px;
   color: #55616c;
   font-size: .9rem;
 }
 
+/* clase para esconder un elemento (el important asegura que gane sobre otros estilos) */
 .hidden {
   display: none !important;
 }
 
 /* Productos */
+/* paginas con formulario fijo a la izquierda y lista a la derecha (productos, clientes, proveedores y movimientos); el margen izquierdo deja espacio al menu y al formulario */
 .pagina-productos,
 .pagina-movimiento {
   max-width: none;
@@ -374,6 +438,7 @@ button:hover {
   margin-left: 436px;
 }
 
+/* el formulario queda fijo (position fixed) pegado al menu y con alto de toda la pantalla */
 .pagina-productos .formulario,
 .pagina-movimiento .formulario {
   position: fixed;
@@ -383,6 +448,7 @@ button:hover {
   border-radius: 0;
 }
 
+/* espacio debajo del titulo de la lista */
 .pagina-productos .productos-lista header,
 .pagina-movimiento .lista-movimientos header {
   margin-bottom: 24px;
@@ -397,6 +463,7 @@ button:hover {
 }
 
 /* Pantallas medianas */
+/* pantallas medianas: el formulario deja de ser fijo y pasa a estar arriba de la lista */
 @media (max-width: 900px) {
   .pagina-productos,
   .pagina-movimiento {
@@ -413,7 +480,9 @@ button:hover {
 }
 
 /* Móviles */
+/* celulares: el menu pasa abajo de la pantalla en horizontal */
 @media (max-width: 760px) {
+  /* el menu se pone abajo, en fila y con alto fijo */
   .menu {
     inset: auto 0 0;
     flex-direction: row;
@@ -424,15 +493,18 @@ button:hover {
     padding: 0 8px;
   }
 
+  /* en el celular el logo se esconde */
   .menu::before {
     display: none;
   }
 
+  /* botones un poco mas pequeños */
   .menu a {
     width: 46px;
     height: 46px;
   }
 
+  /* la etiqueta aparece encima del boton en vez de a la derecha */
   .menu span {
     top: auto;
     bottom: 54px;
@@ -440,6 +512,7 @@ button:hover {
     transform: translateX(-50%);
   }
 
+  /* el contenido ya no necesita margen a la izquierda y deja espacio abajo para el menu */
   main,
   .pagina-productos,
   .pagina-movimiento {
@@ -447,12 +520,14 @@ button:hover {
     padding: 30px 20px 100px;
   }
 
+  /* las columnas pasan a ser una sola, una debajo de la otra */
   .resumen,
   .paneles {
     grid-template-columns: 1fr;
   }
 }
 
+/* si la persona pidio menos animaciones en su sistema se quitan las transiciones */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -462,12 +537,15 @@ button:hover {
 }
 
 /* Reportes: reglas aisladas de esta página */
+/* desde aqui hasta el final: estilos que solo aplican a la pagina de reportes (se activan por el data-tipo REPORTE del body) */
+/* contenedor de la pagina de reportes: bloques uno debajo del otro con espacio entre ellos */
 body[data-tipo="REPORTE"] .crud {
   display: grid;
   gap: 20px;
   margin-top: 28px;
 }
 
+/* formulario de filtros: grid con el producto y las dos fechas en la misma linea */
 body[data-tipo="REPORTE"] #formulario {
   display: grid;
   grid-template-columns: minmax(180px, 1.4fr) repeat(2, minmax(160px, 1fr));
@@ -477,6 +555,7 @@ body[data-tipo="REPORTE"] #formulario {
   border-top: 5px solid var(--cinta);
 }
 
+/* el titulo ocupa todo el ancho del formulario */
 body[data-tipo="REPORTE"] #titulo-form {
   grid-column: 1 / -1;
   margin: 0;
@@ -484,6 +563,7 @@ body[data-tipo="REPORTE"] #titulo-form {
   border-bottom: 1px solid #d6d8d3;
 }
 
+/* etiquetas de los filtros */
 body[data-tipo="REPORTE"] #formulario label {
   display: block;
   margin: 0;
@@ -491,6 +571,7 @@ body[data-tipo="REPORTE"] #formulario label {
   font-weight: 600;
 }
 
+/* la lista de productos y los campos de fecha se ven iguales: ancho completo, bordes suaves y buena altura */
 body[data-tipo="REPORTE"] #formulario select,
 body[data-tipo="REPORTE"] #formulario input[type="date"] {
   display: block;
@@ -505,26 +586,31 @@ body[data-tipo="REPORTE"] #formulario input[type="date"] {
   font: 400 1rem 'Barlow', system-ui, sans-serif;
 }
 
+/* contorno amarillo cuando se selecciona un filtro */
 body[data-tipo="REPORTE"] #formulario select:focus,
 body[data-tipo="REPORTE"] #formulario input[type="date"]:focus {
   outline: 3px solid var(--cinta);
   outline-offset: 1px;
 }
 
+/* display contents hace que las dos fechas se acomoden directo en el grid del formulario */
 body[data-tipo="REPORTE"] #grupo-fechas {
   display: contents;
 }
 
+/* los paneles de las tablas llevan una linea oscura arriba */
 body[data-tipo="REPORTE"] .crud > .panel:not(#formulario) {
   min-width: 0;
   padding: 22px;
   border-top: 5px solid var(--tinta);
 }
 
+/* ancho minimo para que la tabla de movimientos no se aplaste (aparece scroll si no cabe) */
 body[data-tipo="REPORTE"] #tabla_Reporte {
   min-width: 850px;
 }
 
+/* encabezado oscuro con letras blancas y en mayusculas */
 body[data-tipo="REPORTE"] #tabla_Reporte th {
   padding: 11px 12px;
   color: #fff;
@@ -535,15 +621,18 @@ body[data-tipo="REPORTE"] #tabla_Reporte th {
   text-transform: uppercase;
 }
 
+/* espacio interno de las celdas */
 body[data-tipo="REPORTE"] #tabla_Reporte td {
   padding: 11px 12px;
   vertical-align: top;
 }
 
+/* las filas pares con un gris suave para leer mejor */
 body[data-tipo="REPORTE"] #tabla_Reporte tbody tr:nth-child(even) {
   background: #f0f0eb;
 }
 
+/* tabla de existencia con las esquinas redondeadas */
 body[data-tipo="REPORTE"] #tabla_Existencia {
   border-collapse: separate;
   border-spacing: 0;
@@ -552,6 +641,7 @@ body[data-tipo="REPORTE"] #tabla_Existencia {
   border-radius: 6px;
 }
 
+/* encabezado oscuro como en la otra tabla */
 body[data-tipo="REPORTE"] #tabla_Existencia th {
   padding: 11px 14px;
   color: #fff;
@@ -562,25 +652,30 @@ body[data-tipo="REPORTE"] #tabla_Existencia th {
   text-transform: uppercase;
 }
 
+/* celdas con espacio y una linea suave debajo */
 body[data-tipo="REPORTE"] #tabla_Existencia td {
   padding: 10px 14px;
   border: 0;
   border-bottom: 1px solid #e3e5e0;
 }
 
+/* filas pares en gris suave */
 body[data-tipo="REPORTE"] #tabla_Existencia tbody tr:nth-child(even) {
   background: #f0f0eb;
 }
 
+/* la fila se resalta en amarillo claro al pasar el mouse */
 body[data-tipo="REPORTE"] #tabla_Existencia tbody tr:hover {
   background: #fff6d1;
 }
 
+/* la columna de existencia va centrada */
 body[data-tipo="REPORTE"] #tabla_Existencia th:last-child,
 body[data-tipo="REPORTE"] #tabla_Existencia td.cantidad {
   text-align: center;
 }
 
+/* la cantidad se muestra dentro de una pastilla amarilla redondeada */
 body[data-tipo="REPORTE"] #tabla_Existencia td.cantidad span {
   display: inline-block;
   min-width: 46px;
@@ -591,42 +686,52 @@ body[data-tipo="REPORTE"] #tabla_Existencia td.cantidad span {
   font-weight: 700;
 }
 
+/* resalta la fila de movimientos al pasar el mouse */
 body[data-tipo="REPORTE"] #tabla_Reporte tbody tr:hover {
   background: #fff4c7;
 }
 
+/* botones de exportar y limpiar alineados a la derecha */
 body[data-tipo="REPORTE"] .crud > .fila {
   justify-content: flex-end;
   margin-bottom: 20px;
 }
 
+/* reportes en celular: todo en una sola columna */
 @media (max-width: 760px) {
+  /* filtros uno debajo del otro */
   body[data-tipo="REPORTE"] #formulario {
     grid-template-columns: 1fr;
     gap: 12px;
     padding: 18px;
   }
 
+  /* el titulo vuelve a ocupar una sola columna */
   body[data-tipo="REPORTE"] #titulo-form {
     grid-column: auto;
   }
 
+  /* las dos fechas lado a lado en dos columnas */
   body[data-tipo="REPORTE"] #grupo-fechas {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
 
+  /* los botones pueden pasar a la linea de abajo si no caben */
   body[data-tipo="REPORTE"] .crud > .fila {
     flex-wrap: wrap;
   }
 
+  /* cada boton crece para ocupar el ancho disponible */
   body[data-tipo="REPORTE"] .crud > .fila button {
     flex: 1 1 150px;
   }
 }
 
+/* pantallas muy pequeñas: las fechas pasan una debajo de la otra */
 @media (max-width: 420px) {
+  /* una sola columna para las fechas */
   body[data-tipo="REPORTE"] #grupo-fechas {
     grid-template-columns: 1fr;
   }

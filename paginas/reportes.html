@@ -1,46 +1,72 @@
 <!DOCTYPE html>
+<!-- pagina del sistema de control de mercancia de Distribuciones Logistica, S.A. (lang es indica que esta en español) -->
 <html lang="es">
 <head>
+  <!-- codificacion UTF-8 para que se vean bien las tildes y la ñ -->
   <meta charset="UTF-8">
+  <!-- hace que la pagina se adapte al tamaño de pantallas pequeñas como el celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- titulo que aparece en la pestaña del navegador -->
   <title>Reportes | Distribuciones Logística, S.A.</title>
 
+  <!-- fuentes Barlow y Barlow Condensed de Google Fonts (la condensada es para titulos y numeros) -->
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome: libreria de iconos que se usa en el menu -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <!-- nuestro archivo de estilos con todo el diseño del sistema -->
   <link rel="stylesheet" href="../css/estilos.css">
 </head>
+<!-- data-tipo=REPORTE: el CSS lo usa para aplicar estilos solo a esta pagina -->
 <body data-tipo="REPORTE">
 
   <!-- MENU (la clase "activa" marca la pagina actual) -->
+  <!-- menu lateral de navegacion. Tiene un enlace con icono por cada modulo del sistema (el CSS lo deja fijo a la izquierda) -->
   <nav class="menu" aria-label="Módulos">
+      <!-- Inicio: vuelve al dashboard (el aria-label ayuda a los lectores de pantalla y el span es el texto que sale al pasar el mouse) -->
       <a href="../index.html" aria-label="Inicio"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+    <!-- Productos: registro y mantenimiento de los productos -->
     <a href="productos.html" aria-label="Productos"><i class="fa-solid fa-box"></i><span>Productos</span></a>
+    <!-- Proveedores: registro de quienes nos venden la mercancia -->
     <a href="proveedores.html" aria-label="Proveedores"><i class="fa-solid fa-building-user"></i><span>Proveedores</span></a>
+    <!-- Clientes: registro de a quienes se les despacha -->
     <a href="clientes.html" aria-label="Clientes"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
+    <!-- Entradas: mercancia que llega y suma al inventario -->
     <a href="entradas.html" aria-label="Entradas"><i class="fa-solid fa-plus"></i><span>Entradas</span></a>
+    <!-- Despachos: mercancia que sale y resta del inventario -->
     <a href="despachos.html" aria-label="Despachos"><i class="fa-solid fa-minus"></i><span>Despachos</span></a>
+    <!-- Ajustes: correcciones por el conteo fisico -->
     <a href="ajustes.html"  aria-label="Ajustes"><i class="fa-solid fa-scale-balanced"></i><span>Ajustes</span></a>
+    <!-- Reportes: consultas por producto y fecha, con exportacion a CSV -->
     <a href="reportes.html" class="activa" aria-label="Reportes"  aria-current="page"><i class="fa-solid fa-chart-column"></i><span>Reportes</span></a>
   </nav>
 
+  <!-- contenido principal de la pagina de reportes -->
   <main>
+    <!-- titulo de la pagina -->
     <header><h1>Reportes</h1><p>Realice consultas de productos</p></header>
+    <!-- aqui el JS muestra mensajes (cargando, errores o fechas invalidas) -->
     <p id="mensaje" class="mensaje" role="status"></p>
 
+    <!-- agrupa los filtros, las tablas y los botones -->
     <section class="crud">
       <!--  -->
+      <!-- filtros del reporte; no tiene boton de buscar porque el JS consulta apenas se cambia un filtro -->
       <form id="formulario" class="panel">
         <h2 id="titulo-form">Filtros de reporte</h2>
 
         <!--Busqueda de productos-->
+        <!-- filtro por producto: el JS llena la lista con los productos de la base de datos (la primera opcion es Todos) -->
         <label>Producto <select id="codigo"></select></label>
 
         <!--Campos de fechas de inicio a final-->
+        <!-- filtro por rango de fechas: desde y hasta -->
         <div id="grupo-fechas">
             <label>
+                <!-- fecha inicial del reporte (el JS no deja escoger fechas futuras) -->
                 desde <input type="date" id="fecha_inicio">
             </label>
             <label>
+                <!-- fecha final del reporte (no puede ser menor que la inicial) -->
                 hasta <input type="date" id="fecha_hasta">
             </label>
         </div>
@@ -51,7 +77,9 @@
         <!-- Tabla de salida que muestra los resultados de los datos introducidos para el reporte -->
         <div class="panel">
             <div class="tabla-scroll">
+                <!-- tabla del reporte de movimientos: muestra lo que devuelva el filtro -->
                 <table border="1px" id="tabla_Reporte">
+                    <!-- encabezados de la tabla de movimientos -->
                     <thead>
                         <tr>
                             <th>Fecha</th>
@@ -61,6 +89,7 @@
                             <th>Comentario</th>
                         </tr>
                         </thead>
+                        <!-- el JS agrega aqui una fila por cada movimiento encontrado -->
                         <tbody id="tablaReporte_datos">
                         </tbody>
                     
@@ -69,8 +98,10 @@
         </div>
 
         <div class="panel">
+            <!-- segunda tabla: cuantas unidades hay ahora de cada producto -->
             <h2>Existencia actual</h2>
             <div class="tabla-scroll">
+                <!-- tabla de existencia actual (cambia segun el producto filtrado) -->
                 <table border="1px" id="tabla_Existencia">
                     <thead>
                         <tr>
@@ -79,6 +110,7 @@
                             <th>Existencia</th>
                         </tr>
                     </thead>
+                    <!-- el JS agrega aqui una fila por producto -->
                     <tbody id="tablaExistencia_datos">
                     </tbody>
                 </table>
@@ -88,16 +120,20 @@
         <br>
 
             <!--Botones de exportar y limpiar campos-->
+            <!-- botones de la parte de abajo -->
             <div class="fila">
+            <!-- Exportar a CSV: descarga en un archivo lo que se ve en la tabla de movimientos -->
             <button type="button" class="principal-btn" id="export">
                 Exportar a CSV
             </button>
 
+            <!-- Limpiar: borra los filtros y vuelve a mostrar todo -->
             <button type="button" id="limpiar">Limpiar</button>
             </div>
         
     </section>
   </main>
+  <!-- script de esta pagina; va al final para que el html ya exista -->
   <script src="../js/reportes.js"></script>
 
 </body>
