@@ -20,6 +20,21 @@ try {
     // primer dia del mes siguiente. strtotime con +1 month suma un mes. El rango del mes es desde $ini hasta antes de $fin
     $fin = date('Y-m-01', strtotime('+1 month', strtotime($ini)));
 
+    // Si este mes todavia no tiene movimientos, usamos el mes del movimiento mas reciente.
+    // Sin esto, entradas, salidas y ajustes salian en 0 cuando los movimientos eran de meses anteriores
+    // contamos cuantos movimientos hay en el rango del mes actual
+    $hayMes = $db->prepare("SELECT COUNT(*) FROM movimientos WHERE fecha >= ? AND fecha < ?");
+    $hayMes->execute([$ini, $fin]);
+    // si no hay ninguno buscamos la fecha del ultimo movimiento registrado (MAX da la mas reciente, o NULL si no hay movimientos)
+    if ((int)$hayMes->fetchColumn() === 0) {
+        $ultima = $db->query("SELECT MAX(fecha) FROM movimientos")->fetchColumn();
+        // si existe, recalculamos el rango con el mes de esa fecha
+        if ($ultima) {
+            $ini = date('Y-m-01', strtotime($ultima));
+            $fin = date('Y-m-01', strtotime('+1 month', strtotime($ini)));
+        }
+    }
+
     // Conteos generales
     // COUNT(*) cuenta las filas de cada tabla; fetchColumn trae ese unico valor y (int) lo vuelve numero
     $productos    = (int)$db->query("SELECT COUNT(*) FROM productos")->fetchColumn();
@@ -75,6 +90,8 @@ try {
         'salidas'      => $mes['SALIDA'],
         // los ajustes se muestran como un solo numero: los positivos menos los negativos
         'ajustes'      => $mes['AJUSTE+'] - $mes['AJUSTE-'],   // efecto neto de los ajustes del mes
+        // mes al que corresponden entradas, salidas y ajustes (AAAA-MM), por si el dashboard quiere mostrarlo
+        'periodo'      => substr($ini, 0, 7),
         'bajo'         => $bajo,
         'existencias'  => $existencias,
         'ultimos'      => $ultimos,

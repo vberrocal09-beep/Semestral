@@ -66,12 +66,19 @@ try {
     $where = $filtros ? 'WHERE ' . implode(' AND ', $filtros) : '';
     // consulta principal del reporte: une cada movimiento con su producto y, si tiene, con su proveedor o cliente (LEFT JOIN).
     // COALESCE pone un guion si no hay proveedor ni cliente y un texto vacio si no hay comentario. Se ordena del mas reciente al mas viejo
+    // total = cantidad por el valor unitario: en las ENTRADAS se usa el costo y en las SALIDAS el precio de venta.
+    // Los AJUSTES no llevan total: como el CASE no tiene ELSE, para ellos el total queda en NULL (el JS lo muestra como un guion).
+    // El COALESCE pone 0 si el producto no tiene costo o precio, y ROUND deja el resultado con 2 decimales
     $sql = "SELECT
                 m.id_movimiento,
                 m.tipo,
                 m.id_producto AS codigo,
                 p.descripcion AS producto,
                 m.cantidad,
+                CASE m.tipo
+                    WHEN 'ENTRADA' THEN ROUND(m.cantidad * COALESCE(p.costo, 0), 2)
+                    WHEN 'SALIDA'  THEN ROUND(m.cantidad * COALESCE(p.precio, 0), 2)
+                END AS total,
                 m.fecha,
                 COALESCE(pr.nombre, c.nombre, '-') AS tercero,
                 COALESCE(m.comentario, '') AS comentario

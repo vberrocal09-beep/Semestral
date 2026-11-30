@@ -9,6 +9,9 @@ const $ = (id) => document.getElementById(id);
 const esc = (valor) => String(valor == null ? '' : valor).replace(/[&<>"']/g, (caracter) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[caracter]));
+// da formato de dinero a un numero: siempre dos decimales (por ejemplo 12.5 queda 12.50)
+// si no hay total (los ajustes llegan como null) devuelve un guion largo
+const dinero = (valor) => valor == null ? '—' : Number(valor).toFixed(2);
 
 // nombres bonitos de cada tipo de movimiento
 const ETIQUETA = {
@@ -82,16 +85,18 @@ function pintar(datos) {
   const cuerpo = $('tablaReporte_datos');
   // si hay movimientos armamos una fila por cada uno, si no mostramos un mensaje
   cuerpo.innerHTML = datosReporte.length
-    // cada fila lleva fecha, tipo, id y producto, cantidad y comentario (todo pasado por esc)
+    // cada fila lleva fecha, tipo, id y producto, cantidad, total y comentario (todo pasado por esc)
     ? datosReporte.map((movimiento) => '<tr>' +
         '<td>' + esc(movimiento.fecha) + '</td>' +
         '<td>' + esc(ETIQUETA[movimiento.tipo] || movimiento.tipo) + '</td>' +
         '<td>' + esc((movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || '')) + '</td>' +
         '<td>' + esc(movimiento.cantidad) + '</td>' +
+        // total del movimiento (entrada: cantidad por costo, salida: cantidad por precio, ya calculado en el php); en los ajustes sale un guion
+        '<td>' + esc(dinero(movimiento.total)) + '</td>' +
         '<td>' + esc(movimiento.comentario) + '</td>' +
       '</tr>').join('')
-    // mensaje cuando los filtros no devuelven nada
-    : '<tr><td colspan="5" class="vacio">No hay movimientos con esos filtros.</td></tr>';
+    // mensaje cuando los filtros no devuelven nada (colspan 6 = ocupa las 6 columnas)
+    : '<tr><td colspan="6" class="vacio">No hay movimientos con esos filtros.</td></tr>';
 }
 
 // dibuja la tabla de existencia actual de los productos
@@ -164,7 +169,7 @@ function consultar() {
       console.error('Error al consultar el reporte:', error);
       // si fallo dejamos la lista vacia para que no se exporten datos viejos
       datosReporte = [];
-      $('tablaReporte_datos').innerHTML = '<tr><td colspan="5" class="vacio">Ocurrió un error al consultar el reporte.</td></tr>';
+      $('tablaReporte_datos').innerHTML = '<tr><td colspan="6" class="vacio">Ocurrió un error al consultar el reporte.</td></tr>';
       mostrarError(error.message || 'No se pudo cargar el reporte.');
     });
 }
@@ -199,12 +204,14 @@ function exportarCSV() {
   }
   // arreglo de filas: la primera son los encabezados y luego una fila por movimiento
   const filas = [
-    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Comentario'],
+    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Total', 'Comentario'],
     ...datosReporte.map((movimiento) => [
       movimiento.fecha,
       ETIQUETA[movimiento.tipo] || movimiento.tipo,
       (movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || ''),
       movimiento.cantidad,
+      // el total tambien se exporta con 2 decimales (o con un guion en los ajustes)
+      dinero(movimiento.total),
       movimiento.comentario
     ])
   ];
