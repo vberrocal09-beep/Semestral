@@ -1,6 +1,6 @@
 /* ==========================================================
    dashboard.js  -  Pide los datos a php/dashboard.php y los pinta
-   Si el servidor falla se muestra un aviso (ya no se usan datos falsos).
+   Si el servidor falla se muestra un aviso.
    ========================================================== */
 const $ = (id) => document.getElementById(id);   // atajo para buscar elementos
 
@@ -14,7 +14,7 @@ const limpiar = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) =>
 const ETIQUETA = { 'ENTRADA': 'Entrada', 'SALIDA': 'Salida', 'AJUSTE+': 'Ajuste (+)', 'AJUSTE-': 'Ajuste (-)' };
 
 // Fecha de hoy en el encabezado
-// escribimos la fecha de hoy en el encabezado, en espanol de Panama (es-PA) con dia de la semana, dia, mes y año
+// escribimos la fecha de hoy en el encabezado, con dia de la semana, dia, mes y año
 $('hoy').textContent = new Date().toLocaleDateString('es-PA',
   { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -29,7 +29,7 @@ function pintar(d) {
   $('salidas').textContent    = '-' + d.salidas;
   // si el ajuste neto es positivo se le agrega el +, si es negativo ya trae su signo
   $('ajustes').textContent    = (d.ajustes > 0 ? '+' : '') + d.ajustes;   // el negativo ya trae su signo
-
+x
   // Resumen general
   // panel Resumen general: clientes, proveedores, movimientos y productos agotados
   $('clientes').textContent    = d.clientes;

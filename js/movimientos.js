@@ -144,7 +144,7 @@ $('formulario').addEventListener('submit', function (e) {
   if (tipo === 'SALIDA' && !datos.id_cliente) { avisar('Seleccione un cliente.', false); return; }
   // un ajuste necesita comentario explicando el motivo
   if (TIPO === 'AJUSTE' && !datos.comentario) { avisar('Explique el motivo del ajuste en el comentario.', false); return; }
-
+  
   // Aviso rapido de existencia (al crear). El servidor siempre hace la validacion final.
   // buscamos el producto para saber su existencia actual
   const p = catalogos.productos.find(function (x) { return String(x.id_producto) === String(datos.id_producto); });
