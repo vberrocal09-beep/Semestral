@@ -5,7 +5,7 @@
   --papel: #f8f7f2;
   --alerta: #d6452b;
   --ok: #1b8a6b;
-  --logo: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDeJbSzItwERHBA1JQs-gYNvDdBPnc0xjZcA&s');
+  --logo: url('../img/logo.png');
 }
 
 * {
@@ -53,7 +53,6 @@ h2 {
   height: 64px;
   background: var(--logo) center / contain no-repeat;
   transform: translateX(-50%);
-  border-radius: 15px;
 }
 
 .menu a {

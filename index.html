@@ -44,6 +44,8 @@
       <p id="hoy"></p>
     </header>
 
+    <p id="aviso" class="mensaje" role="status"></p>
+
     <section class="resumen">
       <div class="principal">
         <p>Unidades en bodega</p>
@@ -56,35 +58,79 @@
           <span class="numero" id="productos">0</span>
         </div>
         <div>
-          <span>Entradas este mes</span>
+          <span>Entradas</span>
           <span class="numero entra" id="entradas">0</span>
         </div>
         <div>
-          <span>Salidas este mes</span>
+          <span>Salidas</span>
           <span class="numero sale" id="salidas">0</span>
+        </div>
+        <div>
+          <span>Ajustes</span>
+          <span class="numero" id="ajustes">0</span>
         </div>
       </div>
     </section>
 
     <section class="paneles">
       <div class="panel">
+        <h2>Resumen general</h2>
+        <div class="lista">
+          <div>
+            <span>Clientes</span>
+            <span class="numero" id="clientes">0</span>
+          </div>
+          <div>
+            <span>Proveedores</span>
+            <span class="numero" id="proveedores">0</span>
+          </div>
+          <div>
+            <span>Movimientos</span>
+            <span class="numero" id="movimientos">0</span>
+          </div>
+          <div>
+            <span>Productos agotados</span>
+            <span class="numero sale" id="agotados">0</span>
+          </div>
+        </div>
+
         <h2>Poco stock</h2>
         <ul class="stock" id="bajo"></ul>
       </div>
 
       <div class="panel">
         <h2>Últimos movimientos</h2>
+        <div class="tabla-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Producto</th>
+                <th>Cant.</th>
+                <th>Comentario</th>
+              </tr>
+            </thead>
+            <tbody id="ultimos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top: 28px;">
+      <h2>Existencia por producto</h2>
+      <div class="tabla-scroll">
         <table>
           <thead>
             <tr>
-              <th>Fecha</th>
-              <th>Tipo</th>
-              <th>Producto</th>
-              <th>Cant.</th>
-              <th>Comentario</th>
+              <th>ID</th>
+              <th>Descripción</th>
+              <th>Marca</th>
+              <th>Unidad</th>
+              <th>Existencia</th>
             </tr>
           </thead>
-          <tbody id="ultimos"></tbody>
+          <tbody id="existencias"></tbody>
         </table>
       </div>
     </section>
