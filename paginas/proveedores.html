@@ -65,25 +65,25 @@
       <!-- nombre del proveedor (obligatorio) -->
       <label>
         Nombre
-        <input id="nombre" required maxlength="100">
+        <input id="nombre" required maxlength="100" autocomplete="off">
       </label>
 
       <!-- telefono: el JS le agrega el guion solo, formato 6000-0000 -->
       <label>
         Teléfono
-        <input id="telefono" type="tel" inputmode="numeric" maxlength="20" placeholder="6000-0000">
+        <input id="telefono" type="tel" inputmode="numeric" maxlength="20" placeholder="6000-0000" autocomplete="off">
       </label>
 
       <!-- correo electronico (opcional; el JS revisa que tenga formato valido) -->
       <label>
         Correo
-        <input id="correo" type="email" maxlength="100">
+        <input id="correo" type="email" maxlength="100" autocomplete="off">
       </label>
 
       <!-- direccion del proveedor (opcional) -->
       <label>
         Dirección
-        <input id="direccion" maxlength="200">
+        <input id="direccion" maxlength="200" autocomplete="off">
       </label>
 
       <!-- comentario del registro -->
