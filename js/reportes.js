@@ -54,42 +54,49 @@ function cargarProductos() {
     });
 }
 
-function totalMovimiento(movimiento) {
-  return movimiento.total == null ? null : Number(movimiento.total);
-}
-
-function formatoTotal(movimiento) {
-  const total = totalMovimiento(movimiento);
-  return total === null ? '—' : total.toFixed(2);
-}
-
 function pintar(datos) {
   datosReporte = Array.isArray(datos) ? datos : [];
   const cuerpo = $('tablaReporte_datos');
-  const suma = { 'ENTRADA': 0, 'SALIDA': 0 };
-  datosReporte.forEach((movimiento) => {
-    if (movimiento.tipo in suma) suma[movimiento.tipo] += totalMovimiento(movimiento);
-  });
-
-  $('totales').textContent = datosReporte.length
-    ? 'Total entradas: ' + suma.ENTRADA.toFixed(2) + ' | Total salidas: ' + suma.SALIDA.toFixed(2)
-    : '';
-
   cuerpo.innerHTML = datosReporte.length
     ? datosReporte.map((movimiento) => '<tr>' +
         '<td>' + esc(movimiento.fecha) + '</td>' +
         '<td>' + esc(ETIQUETA[movimiento.tipo] || movimiento.tipo) + '</td>' +
         '<td>' + esc((movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || '')) + '</td>' +
         '<td>' + esc(movimiento.cantidad) + '</td>' +
-        '<td>' + formatoTotal(movimiento) + '</td>' +
-        '<td>' + esc(movimiento.tercero) + '</td>' +
         '<td>' + esc(movimiento.comentario) + '</td>' +
       '</tr>').join('')
-    : '<tr><td colspan="7" class="vacio">No hay movimientos con esos filtros.</td></tr>';
+    : '<tr><td colspan="5" class="vacio">No hay movimientos con esos filtros.</td></tr>';
+}
+
+function pintarExistencias(datos) {
+  const lista = Array.isArray(datos) ? datos : [];
+  $('tablaExistencia_datos').innerHTML = lista.length
+    ? lista.map((producto) => '<tr>' +
+        '<td>' + esc(producto.id_producto) + '</td>' +
+        '<td>' + esc(producto.descripcion) + '</td>' +
+        '<td class="cantidad"><span>' + esc(producto.existencia) + '</span></td>' +
+      '</tr>').join('')
+    : '<tr><td colspan="3" class="vacio">No hay productos registrados.</td></tr>';
+}
+
+function consultarExistencias() {
+  const parametros = new URLSearchParams({ existencias: '1' });
+  if ($('codigo').value) parametros.set('codigo', $('codigo').value);
+  return fetch(API_REP + '?' + parametros.toString())
+    .then((respuesta) => respuesta.json().then((contenido) => {
+      if (!respuesta.ok) throw new Error(contenido.error || 'No se pudo cargar la existencia.');
+      return contenido;
+    }))
+    .then(pintarExistencias)
+    .catch((error) => {
+      console.error('Error al consultar la existencia:', error);
+      $('tablaExistencia_datos').innerHTML = '<tr><td colspan="3" class="vacio">Ocurrió un error al consultar la existencia.</td></tr>';
+    });
 }
 
 function consultar() {
   limpiarMensaje();
+  consultarExistencias();
   const parametros = new URLSearchParams();
   if ($('codigo').value) parametros.set('codigo', $('codigo').value);
   if ($('fecha_inicio').value) parametros.set('desde', $('fecha_inicio').value);
@@ -111,8 +118,7 @@ function consultar() {
     .catch((error) => {
       console.error('Error al consultar el reporte:', error);
       datosReporte = [];
-      $('totales').textContent = '';
-      $('tablaReporte_datos').innerHTML = '<tr><td colspan="7" class="vacio">Ocurrió un error al consultar el reporte.</td></tr>';
+      $('tablaReporte_datos').innerHTML = '<tr><td colspan="5" class="vacio">Ocurrió un error al consultar el reporte.</td></tr>';
       mostrarError(error.message || 'No se pudo cargar el reporte.');
     });
 }
@@ -140,14 +146,12 @@ function exportarCSV() {
     return;
   }
   const filas = [
-    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Total', 'Proveedor / Cliente', 'Comentario'],
+    ['Fecha', 'Movimiento', 'ID / Producto', 'Cantidad', 'Comentario'],
     ...datosReporte.map((movimiento) => [
       movimiento.fecha,
       ETIQUETA[movimiento.tipo] || movimiento.tipo,
       (movimiento.id_producto ?? movimiento.codigo ?? '') + ' - ' + (movimiento.producto || ''),
       movimiento.cantidad,
-      formatoTotal(movimiento),
-      movimiento.tercero,
       movimiento.comentario
     ])
   ];

@@ -20,6 +20,18 @@ try {
         $params[] = (int) $producto;
     }
 
+    if (isset($_GET['existencias'])) {
+        $sqlExistencia = 'SELECT p.id_producto, p.descripcion, v.existencia
+                          FROM productos AS p
+                          INNER JOIN v_existencias AS v ON v.id_producto = p.id_producto'
+                          . ($producto !== '' ? ' WHERE p.id_producto = ?' : '')
+                          . ' ORDER BY p.id_producto';
+        $st = $db->prepare($sqlExistencia);
+        $st->execute($producto !== '' ? [(int) $producto] : []);
+        echo json_encode($st->fetchAll(PDO::FETCH_ASSOC), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     $desde = trim($_GET['desde'] ?? '');
     if ($desde !== '') {
         $filtros[] = 'm.fecha >= ?';
@@ -39,7 +51,6 @@ try {
                 m.id_producto AS codigo,
                 p.descripcion AS producto,
                 m.cantidad,
-                CASE m.tipo WHEN 'ENTRADA' THEN m.cantidad * p.costo WHEN 'SALIDA' THEN m.cantidad * p.precio ELSE NULL END AS total,
                 m.fecha,
                 COALESCE(pr.nombre, c.nombre, '-') AS tercero,
                 COALESCE(m.comentario, '') AS comentario

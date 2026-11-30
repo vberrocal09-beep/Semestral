@@ -50,7 +50,6 @@
 
         <!-- Tabla de salida que muestra los resultados de los datos introducidos para el reporte -->
         <div class="panel">
-            <p id="totales"></p>
             <div class="tabla-scroll">
                 <table border="1px" id="tabla_Reporte">
                     <thead>
@@ -59,14 +58,29 @@
                             <th>Movimiento</th>
                             <th>ID / Producto</th>
                             <th>Cantidad</th>
-                            <th>Total</th>
-                            <th>Proveedor / Cliente</th>
                             <th>Comentario</th>
                         </tr>
                         </thead>
                         <tbody id="tablaReporte_datos">
                         </tbody>
                     
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Existencia actual</h2>
+            <div class="tabla-scroll">
+                <table border="1px" id="tabla_Existencia">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Producto</th>
+                            <th>Existencia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaExistencia_datos">
+                    </tbody>
                 </table>
             </div>
         </div>
