@@ -14,7 +14,7 @@
   /* ok: verde para mensajes buenos y entradas */
   --ok: #1b8a6b;
   /* ruta de la imagen del logo que se muestra arriba del menu */
-  --logo: url('../img/logo.png');
+  --logo: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDeJbSzItwERHBA1JQs-gYNvDdBPnc0xjZcA&s');
 }
 
 /* reset general: box-sizing border-box hace que el padding no agrande el ancho y se quitan los margenes por defecto */
@@ -68,6 +68,7 @@ h2 {
   height: 64px;
   background: var(--logo) center / contain no-repeat;
   transform: translateX(-50%);
+  border-radius: 15px;
 }
 
 /* cada boton del menu es un cuadro con el icono centrado */
