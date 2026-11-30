@@ -47,13 +47,13 @@ async function cargar() {
   // si hay productos dibujamos una fila por cada uno, si no mostramos el mensaje de tabla vacia
   $('tabla').innerHTML = productos.length
     // por cada producto armamos un <tr>. toFixed(2) deja el costo y el precio con 2 decimales, y itbms == 1 se muestra como Si o No
+    // celda con los botones Editar y Eliminar; cada boton guarda su accion y el id del producto
+    // celdas con los datos del producto (limpiar evita que se ejecute codigo)
     ? productos.map((p) => `<tr>
-        // celdas con los datos del producto (limpiar evita que se ejecute codigo)
         <td>${limpiar(p.id_producto)}</td><td>${limpiar(p.descripcion)}</td>
         <td>${limpiar(p.marca)}</td><td>${limpiar(p.unidad)}</td>
         <td>${Number(p.costo).toFixed(2)}</td><td>${Number(p.precio).toFixed(2)}</td>
         <td>${p.itbms == 1 ? 'Sí' : 'No'}</td><td>${limpiar(p.comentario)}</td>
-        // celda con los botones Editar y Eliminar; cada boton guarda su accion y el id del producto
         <td class="acciones">
           <button data-accion="editar" data-id="${limpiar(p.id_producto)}" class="editar">Editar</button>
           <button data-accion="eliminar" data-id="${limpiar(p.id_producto)}" class="peligro">Eliminar</button>
