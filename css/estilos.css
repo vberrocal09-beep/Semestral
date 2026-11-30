@@ -521,13 +521,6 @@ body[data-tipo="REPORTE"] .crud > .panel:not(#formulario) {
   border-top: 5px solid var(--tinta);
 }
 
-body[data-tipo="REPORTE"] #totales {
-  min-height: 1.5em;
-  margin-bottom: 14px;
-  color: #55616c;
-  font-weight: 600;
-}
-
 body[data-tipo="REPORTE"] #tabla_Reporte {
   min-width: 850px;
 }
@@ -549,6 +542,53 @@ body[data-tipo="REPORTE"] #tabla_Reporte td {
 
 body[data-tipo="REPORTE"] #tabla_Reporte tbody tr:nth-child(even) {
   background: #f0f0eb;
+}
+
+body[data-tipo="REPORTE"] #tabla_Existencia {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid #d6d8d3;
+  border-radius: 6px;
+}
+
+body[data-tipo="REPORTE"] #tabla_Existencia th {
+  padding: 11px 14px;
+  color: #fff;
+  background: var(--tinta);
+  border: 0;
+  font-size: .88rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+body[data-tipo="REPORTE"] #tabla_Existencia td {
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid #e3e5e0;
+}
+
+body[data-tipo="REPORTE"] #tabla_Existencia tbody tr:nth-child(even) {
+  background: #f0f0eb;
+}
+
+body[data-tipo="REPORTE"] #tabla_Existencia tbody tr:hover {
+  background: #fff6d1;
+}
+
+body[data-tipo="REPORTE"] #tabla_Existencia th:last-child,
+body[data-tipo="REPORTE"] #tabla_Existencia td.cantidad {
+  text-align: center;
+}
+
+body[data-tipo="REPORTE"] #tabla_Existencia td.cantidad span {
+  display: inline-block;
+  min-width: 46px;
+  padding: 2px 12px;
+  color: var(--tinta);
+  background: var(--cinta);
+  border-radius: 999px;
+  font-weight: 700;
 }
 
 body[data-tipo="REPORTE"] #tabla_Reporte tbody tr:hover {
